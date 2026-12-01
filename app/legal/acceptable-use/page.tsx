@@ -64,6 +64,10 @@ export default function AcceptableUsePolicy() {
           <p className="mt-2">On Lucky, it is prohibited:</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>
+              to use the service to commit, prepare, facilitate or encourage any criminal offence,
+              or for any other unlawful purpose under applicable law;
+            </li>
+            <li>
               to use the service for human trafficking, including sexual exploitation, or to aid, abet,
               facilitate or encourage such conduct or any form of abuse;
             </li>
