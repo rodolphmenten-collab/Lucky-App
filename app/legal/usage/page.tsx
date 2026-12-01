@@ -59,6 +59,10 @@ export default function PolitiqueUsage() {
           <p className="mt-2">Il est interdit, sur Lucky :</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>
+              d&rsquo;utiliser le Service pour commettre, préparer, faciliter ou encourager une
+              infraction, ou à toute autre fin illicite au regard du droit applicable ;
+            </li>
+            <li>
               d&rsquo;utiliser le Service à des fins de traite des êtres humains, y compris l&rsquo;exploitation
               sexuelle, ou pour aider, encourager, faciliter ou favoriser de tels agissements ou toute
               forme d&rsquo;abus ;
