@@ -55,7 +55,23 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">2. Ce qui est interdit</h2>
+          <h2 className="text-base font-semibold text-bone">2. Aucun usage illicite</h2>
+          <p className="mt-2">
+            Le Service ne doit en aucun cas être utilisé pour commettre, préparer, tenter, faciliter,
+            financer, dissimuler ou encourager une infraction, ni à aucune autre fin illicite au regard
+            du droit applicable. Cette règle s&rsquo;applique à l&rsquo;ensemble du Service, quelles que
+            soient les circonstances, et vaut indépendamment des interdictions particulières énumérées
+            ci-après, qui ne la limitent pas.
+          </p>
+          <p className="mt-2">
+            Tout usage illicite entraîne la suspension immédiate du compte concerné et, lorsque la loi
+            l&rsquo;exige ou que la gravité des faits le justifie, un signalement aux autorités
+            compétentes.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-base font-semibold text-bone">3. Ce qui est interdit</h2>
           <p className="mt-2">Il est interdit, sur Lucky :</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>
@@ -155,7 +171,7 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">3. Ce que nous avons mis en place</h2>
+          <h2 className="text-base font-semibold text-bone">4. Ce que nous avons mis en place</h2>
           <p className="mt-2">
             <strong className="text-bone">La présence est vérifiée.</strong> On ne voit que des personnes
             confirmées présentes dans le même établissement au même moment, par signal de localisation
@@ -178,7 +194,7 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">4. Signaler un comportement</h2>
+          <h2 className="text-base font-semibold text-bone">5. Signaler un comportement</h2>
           <p className="mt-2">
             Tout signalement est examiné par notre équipe. Écrivez à{' '}
             <a href="mailto:signalement@lucky-app.io" className="text-brass underline">
@@ -194,7 +210,7 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">5. Ce que nous faisons en cas de manquement</h2>
+          <h2 className="text-base font-semibold text-bone">6. Ce que nous faisons en cas de manquement</h2>
           <p className="mt-2">
             Selon la gravité des faits et leur éventuelle répétition, nous pouvons adresser un avertissement,
             restreindre l'accès au Service, suspendre le compte, ou le supprimer définitivement.
@@ -292,7 +308,7 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">6. Contester une décision</h2>
+          <h2 className="text-base font-semibold text-bone">7. Contester une décision</h2>
           <p className="mt-2">
             Si votre compte a été suspendu ou supprimé et que vous estimez cette décision injustifiée,
             écrivez à{' '}
