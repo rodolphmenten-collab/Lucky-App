@@ -60,7 +60,22 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">2. What is prohibited</h2>
+          <h2 className="text-base font-semibold text-bone">2. No unlawful use</h2>
+          <p className="mt-2">
+            The service must not be used to commit, prepare, attempt, facilitate, finance, conceal or
+            encourage any criminal offence, nor for any other unlawful purpose under applicable law.
+            This rule applies to the whole of the service in all circumstances, and stands independently
+            of the specific prohibitions listed below, which do not limit it.
+          </p>
+          <p className="mt-2">
+            Any unlawful use results in the immediate suspension of the account concerned and, where the
+            law requires it or the seriousness of the conduct warrants it, a report to the competent
+            authorities.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-base font-semibold text-bone">3. What is prohibited</h2>
           <p className="mt-2">On Lucky, it is prohibited:</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>
@@ -150,7 +165,7 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">3. What we have put in place</h2>
+          <h2 className="text-base font-semibold text-bone">4. What we have put in place</h2>
           <p className="mt-2">
             <strong className="text-bone">Presence is verified.</strong> You only see people confirmed to be
             in the same venue at the same time, through a location signal re-checked over the course of the
@@ -177,7 +192,7 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">4. Reporting behaviour</h2>
+          <h2 className="text-base font-semibold text-bone">5. Reporting behaviour</h2>
           <p className="mt-2">
             Every report is reviewed by our team. Write to{' '}
             <a href="mailto:signalement@lucky-app.io" className="text-brass underline">
@@ -193,7 +208,7 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">5. What we do when the rules are broken</h2>
+          <h2 className="text-base font-semibold text-bone">6. What we do when the rules are broken</h2>
           <p className="mt-2">
             Depending on the seriousness of the conduct and whether it is repeated, we may issue a warning,
             restrict access to the service, suspend the account, or delete it permanently.
@@ -286,7 +301,7 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">6. Challenging a decision</h2>
+          <h2 className="text-base font-semibold text-bone">7. Challenging a decision</h2>
           <p className="mt-2">
             If your account has been suspended or deleted and you believe the decision is unjustified, write
             to{' '}
