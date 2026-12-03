@@ -133,7 +133,7 @@ export function JoinRoom({
         <ConsumerLanguageSwitcher />
       </div>
       <p className="font-display text-2xl italic text-bone">{t.join.title}</p>
-      <p className="mt-3 text-sm text-bone-dim">{t.join.subtitle(venueName)}</p>
+      <p className="mt-3 text-sm text-bone-dim" translate="no">{t.join.subtitle(venueName)}</p>
 
       {!termsAcceptedAt && (
         <label className="mt-6 flex items-start gap-2.5 text-left text-xs text-bone-dim">
@@ -173,7 +173,7 @@ export function JoinRoom({
 
       {state === 'out_of_range' && (
         <div className="mt-4 space-y-1">
-          <p className="text-xs text-brass">{t.join.outOfRange(venueName)}</p>
+          <p className="text-xs text-brass" translate="no">{t.join.outOfRange(venueName)}</p>
           {distance !== null && (
             <p className="text-[11px] text-bone-faint">{t.join.outOfRangeDistance(distance)}</p>
           )}
