@@ -9,6 +9,8 @@ interface MenuItemRow {
   name: string;
   priceEuros: string;
   category: string;
+  /** Vide = remise du lieu. « 0 » est un choix explicite : ligne hors remise. */
+  remise: string;
 }
 
 const CATEGORIES: { value: string; label: string }[] = [
@@ -38,7 +40,13 @@ export function MenuEditor({
     average_ticket_cents: number | null;
     lucky_discount_percent: number | null;
   };
-  initialItems: { id: string; name: string; price_cents: number; category: string }[];
+  initialItems: {
+    id: string;
+    name: string;
+    price_cents: number;
+    category: string;
+    remise_percent: number | null;
+  }[];
 }) {
   const [items, setItems] = useState<MenuItemRow[]>(
     initialItems.length > 0
@@ -47,8 +55,9 @@ export function MenuEditor({
           name: i.name,
           priceEuros: (i.price_cents / 100).toFixed(2),
           category: i.category,
+          remise: i.remise_percent === null ? '' : String(i.remise_percent),
         }))
-      : [{ id: null, name: '', priceEuros: '', category: 'drink' }]
+      : [{ id: null, name: '', priceEuros: '', category: 'drink', remise: '' }]
   );
   const [perkLabel, setPerkLabel] = useState(venue.perk_label ?? '');
   const [discountPercent, setDiscountPercent] = useState(String(venue.lucky_discount_percent ?? 0));
@@ -61,13 +70,20 @@ export function MenuEditor({
 
   const discountPct = Math.max(0, Math.min(100, Math.round(Number(discountPercent) || 0)));
 
+  /** Taux réellement appliqué à une ligne : le sien s'il est saisi, celui du
+   *  lieu sinon. Un « 0 » saisi est un choix, pas une absence. */
+  function tauxDeLigne(row: MenuItemRow): number {
+    if (row.remise.trim() === '') return discountPct;
+    return Math.max(0, Math.min(100, Math.round(Number(row.remise) || 0)));
+  }
+
   function update(index: number, patch: Partial<MenuItemRow>) {
     setItems((prev) => prev.map((row, i) => (i === index ? { ...row, ...patch } : row)));
     setSaved(false);
   }
 
   function addRow() {
-    setItems((prev) => [...prev, { id: null, name: '', priceEuros: '', category: 'drink' }]);
+    setItems((prev) => [...prev, { id: null, name: '', priceEuros: '', category: 'drink', remise: '' }]);
   }
 
   function removeRow(index: number) {
@@ -94,6 +110,7 @@ export function MenuEditor({
               name: i.name,
               priceCents: toCents(i.priceEuros),
               category: i.category,
+              remisePercent: i.remise.trim() === '' ? null : Math.max(0, Math.min(100, Math.round(Number(i.remise) || 0))),
             })),
         }),
       });
@@ -103,12 +120,21 @@ export function MenuEditor({
         return;
       }
       setItems(
-        (data.items ?? []).map((i: { id: string; name: string; price_cents: number; category: string }) => ({
-          id: i.id,
-          name: i.name,
-          priceEuros: (i.price_cents / 100).toFixed(2),
-          category: i.category,
-        }))
+        (data.items ?? []).map(
+          (i: {
+            id: string;
+            name: string;
+            price_cents: number;
+            category: string;
+            remise_percent: number | null;
+          }) => ({
+            id: i.id,
+            name: i.name,
+            priceEuros: (i.price_cents / 100).toFixed(2),
+            category: i.category,
+            remise: i.remise_percent === null ? '' : String(i.remise_percent),
+          })
+        )
       );
       setSaved(true);
     } finally {
@@ -159,12 +185,12 @@ export function MenuEditor({
 
         {/* ---- Remise Lucky ----------------------------------------------- */}
         <section className="mt-8 rounded-2xl border border-brass/30 bg-brass/[0.03] p-6">
-          <p className="text-sm text-bone">Remise Lucky</p>
+          <p className="text-sm text-bone">Remise Lucky par défaut</p>
           <p className="mt-2 text-xs leading-relaxed text-bone-dim">
-            Appliquée automatiquement à tout ce qui est commandé via Lucky — c’est la remise
-            convenue à la signature. Elle est affichée au client avant qu’il commande, et inscrite
-            sur le bon qu’il présente au bar : votre équipe lit le prix à encaisser, elle ne le
-            calcule pas.
+            Appliquée à tout ce qui est commandé via Lucky — c’est la remise convenue à la
+            signature. Elle vaut pour chaque ligne de la carte qui n’indique pas son propre taux.
+            Le client la voit avant de commander, et elle est inscrite sur le bon qu’il présente au
+            bar : votre équipe lit le prix à encaisser, elle ne le calcule pas.
           </p>
           <div className="mt-4 flex items-center gap-3">
             <input
@@ -193,6 +219,11 @@ export function MenuEditor({
             que le client verra, remise déduite. Un article retiré n’efface jamais les commandes déjà
             passées.
           </p>
+          <p className="mt-2 text-xs leading-relaxed text-bone-dim">
+            La colonne « remise » laissée vide applique le taux du lieu ({discountPct} %). Remplissez-la
+            pour une ligne qui ne se marge pas pareil — une coupe de champagne et un cocktail n’ont pas
+            la même marge. Saisir 0 exclut la ligne de la remise.
+          </p>
 
           <div className="mt-5 space-y-2">
             {items.map((row, index) => (
@@ -211,10 +242,22 @@ export function MenuEditor({
                   inputMode="decimal"
                   className="w-24 rounded-xl border hairline bg-transparent px-3 py-2.5 text-right text-sm text-bone placeholder:text-bone-faint focus:border-brass"
                 />
+                <input
+                  value={row.remise}
+                  onChange={(e) => update(index, { remise: e.target.value })}
+                  placeholder={String(discountPct)}
+                  inputMode="numeric"
+                  title="Remise de cette ligne, en %. Vide = taux du lieu."
+                  className={`w-16 rounded-xl border bg-transparent px-2 py-2.5 text-right text-sm focus:border-brass ${
+                    row.remise.trim() === ''
+                      ? 'hairline text-bone-faint placeholder:text-bone-faint'
+                      : 'border-brass/50 text-brass'
+                  }`}
+                />
                 <span className="w-20 shrink-0 self-center text-right font-mono text-xs text-brass">
                   {row.priceEuros.trim() === ''
                     ? ''
-                    : `${((toCents(row.priceEuros) * (100 - discountPct)) / 100 / 100)
+                    : `${((toCents(row.priceEuros) * (100 - tauxDeLigne(row))) / 100 / 100)
                         .toFixed(2)
                         .replace('.', ',')} €`}
                 </span>

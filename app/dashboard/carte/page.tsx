@@ -53,7 +53,7 @@ export default async function DashboardMenuPage({
 
   const { data: items } = await service
     .from('venue_menu_items')
-    .select('id, name, price_cents, category, sort_order')
+    .select('id, name, price_cents, category, remise_percent, sort_order')
     .eq('venue_id', venue.id)
     .eq('active', true)
     .order('sort_order', { ascending: true });
