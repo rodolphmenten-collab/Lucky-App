@@ -7,6 +7,16 @@ interface IncomingItem {
   name: string;
   priceCents: number;
   category: string;
+  /** null = appliquer la remise du lieu. 0 n'est pas la meme chose : c'est
+   *  une ligne explicitement exclue de la remise. */
+  remisePercent?: number | string | null;
+}
+
+function remiseDeLigne(valeur: IncomingItem['remisePercent']): number | null {
+  if (valeur === null || valeur === undefined || valeur === '') return null;
+  const n = Number(valeur);
+  if (!Number.isFinite(n)) return null;
+  return Math.max(0, Math.min(100, Math.round(n)));
 }
 
 const CATEGORIES = ['drink', 'bottle', 'food', 'other'];
@@ -50,6 +60,7 @@ export async function POST(request: Request) {
       name: i.name.trim().slice(0, 80),
       price_cents: Math.max(0, Math.min(1000000, Math.round(Number(i.priceCents) || 0))),
       category: CATEGORIES.includes(i.category) ? i.category : 'drink',
+      remise_percent: remiseDeLigne(i.remisePercent),
       sort_order: index,
     }));
 
@@ -98,6 +109,7 @@ export async function POST(request: Request) {
           name: item.name,
           price_cents: item.price_cents,
           category: item.category,
+          remise_percent: item.remise_percent,
           sort_order: item.sort_order,
           active: true,
         })
@@ -110,6 +122,7 @@ export async function POST(request: Request) {
         name: item.name,
         price_cents: item.price_cents,
         category: item.category,
+        remise_percent: item.remise_percent,
         sort_order: item.sort_order,
       });
       if (error) return NextResponse.json({ error: error.message }, { status: 400 });
@@ -118,7 +131,7 @@ export async function POST(request: Request) {
 
   const { data: saved } = await service
     .from('venue_menu_items')
-    .select('id, name, price_cents, category, sort_order')
+    .select('id, name, price_cents, category, remise_percent, sort_order')
     .eq('venue_id', venueId)
     .eq('active', true)
     .order('sort_order', { ascending: true });
