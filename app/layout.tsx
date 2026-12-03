@@ -46,7 +46,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${inter.variable} ${plexMono.variable}`}>
-      <body>
+      {/* La traduction automatique du navigateur remplace les nœuds de texte
+          sous les pieds de React, qui ne retrouve plus ceux qu'il doit mettre
+          à jour : la page tombe alors en « erreur d'application ». Elle
+          renommait aussi les lieux (« le chérine » devenait « la chérie »).
+          Lucky parle déjà français, anglais et espagnol par lui-même, avec un
+          sélecteur de langue : on n'a rien à y gagner, et tout à y perdre. */}
+      <body translate="no" className="notranslate">
         <AuthRecoveryListener />
         <LanguageProvider>{children}</LanguageProvider>
         <CookieConsent />
