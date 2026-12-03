@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   const [{ data: items }, { data: venue }] = await Promise.all([
     service
       .from('venue_menu_items')
-      .select('id, name, price_cents, category')
+      .select('id, name, price_cents, category, remise_percent')
       .eq('venue_id', match.venue_id)
       .eq('active', true)
       .order('sort_order', { ascending: true })
@@ -41,11 +41,28 @@ export async function GET(request: Request) {
   const discountPercent = Math.max(0, Math.min(100, venue?.lucky_discount_percent ?? 0));
 
   // Le prix Lucky est calculé côté serveur : le client affiche, il ne décide pas.
+  // La remise de la ligne prime sur celle du lieu ; null veut dire « taux du
+  // lieu », alors que 0 est une ligne volontairement hors remise.
   return NextResponse.json({
     discountPercent,
-    items: (items ?? []).map((i: { id: string; name: string; price_cents: number; category: string }) => ({
-      ...i,
-      net_price_cents: Math.round((i.price_cents * (100 - discountPercent)) / 100),
-    })),
+    items: (items ?? []).map(
+      (i: {
+        id: string;
+        name: string;
+        price_cents: number;
+        category: string;
+        remise_percent: number | null;
+      }) => {
+        const pct =
+          i.remise_percent === null || i.remise_percent === undefined
+            ? discountPercent
+            : Math.max(0, Math.min(100, i.remise_percent));
+        return {
+          ...i,
+          discount_percent: pct,
+          net_price_cents: Math.round((i.price_cents * (100 - pct)) / 100),
+        };
+      }
+    ),
   });
 }
