@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createClient } from '@/lib/supabase/client';
 import { useLanguage } from '@/components/LanguageProvider';
@@ -34,6 +34,8 @@ interface MenuItem {
   name: string;
   price_cents: number;
   net_price_cents: number;
+  /** Taux appliqué à cette ligne : il peut différer de celui du lieu. */
+  discount_percent?: number;
   category: string;
 }
 
@@ -74,6 +76,16 @@ export function MeetupPanel({
   const [busy, setBusy] = useState(false);
   const [showPicker, setShowPicker] = useState(false);
   const [menu, setMenu] = useState<MenuItem[] | null>(null);
+
+  // Les remises peuvent varier d'une ligne à l'autre. On n'annonce un taux en
+  // sous-titre que si toutes les lignes le partagent — sinon le client lirait
+  // une promesse que la moitié de la carte ne tient pas. Chaque ligne affiche
+  // de toute façon son prix barré et son prix remisé.
+  const tauxUnique = useMemo(() => {
+    if (!menu || menu.length === 0) return discountPercent;
+    const taux = menu.map((i) => i.discount_percent ?? discountPercent);
+    return taux.every((t) => t === taux[0]) ? taux[0] : null;
+  }, [menu, discountPercent]);
   const [menuError, setMenuError] = useState(false);
   const [voucher, setVoucher] = useState<LuckyOrder | null>(null);
 
@@ -320,7 +332,9 @@ export function MeetupPanel({
             <div className="max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-t-3xl border hairline bg-ink-900 p-6 sm:rounded-3xl">
               <p className="font-display text-xl italic text-bone">{copy.offerTitle(otherName)}</p>
               <p className="mt-1 text-xs text-bone-faint">
-                {discountPercent > 0 ? copy.offerSubtitleDiscount(discountPercent) : copy.offerSubtitle}
+                {tauxUnique !== null && tauxUnique > 0
+                  ? copy.offerSubtitleDiscount(tauxUnique)
+                  : copy.offerSubtitle}
               </p>
 
               <div className="mt-5 space-y-2">
