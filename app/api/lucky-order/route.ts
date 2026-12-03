@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   const [{ data: item }, { data: venue }] = await Promise.all([
     service
       .from('venue_menu_items')
-      .select('id, venue_id, name, price_cents, active')
+      .select('id, venue_id, name, price_cents, active, remise_percent')
       .eq('id', itemId)
       .maybeSingle(),
     service.from('venues').select('lucky_discount_percent').eq('id', match.venue_id).maybeSingle(),
@@ -52,7 +52,14 @@ export async function POST(request: Request) {
 
   // Remise figée à la commande : une renégociation ne doit pas réécrire le
   // CA déjà attribué.
-  const discountPercent = Math.max(0, Math.min(100, venue?.lucky_discount_percent ?? 0));
+  // La ligne de carte peut porter sa propre remise — un lieu ne marge pas
+  // pareil sur du champagne et sur un cocktail. null = taux du lieu.
+  const tauxDuLieu = Math.max(0, Math.min(100, venue?.lucky_discount_percent ?? 0));
+  const tauxDeLaLigne = (item as { remise_percent: number | null }).remise_percent;
+  const discountPercent =
+    tauxDeLaLigne === null || tauxDeLaLigne === undefined
+      ? tauxDuLieu
+      : Math.max(0, Math.min(100, tauxDeLaLigne));
   const netPriceCents = Math.round((item.price_cents * (100 - discountPercent)) / 100);
 
   const { data: meetup } = await service
