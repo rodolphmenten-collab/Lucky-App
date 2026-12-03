@@ -103,7 +103,7 @@ export default async function CrmVenuePage({
       c.venue_id
         ? service
             .from('venue_menu_items')
-            .select('id, name, price_cents, category, sort_order')
+            .select('id, name, price_cents, category, remise_percent, sort_order')
             .eq('venue_id', c.venue_id)
             .eq('active', true)
             .order('sort_order', { ascending: true })
@@ -133,7 +133,7 @@ export default async function CrmVenuePage({
     0
   );
 
-  const menuItems = (menuRows ?? []) as { id: string; name: string; price_cents: number; category: string }[];
+  const menuItems = (menuRows ?? []) as { id: string; name: string; price_cents: number; category: string; remise_percent: number | null }[];
 
   const trialDays = venue?.trial_ends_at ? daysUntil(venue.trial_ends_at) : null;
 
