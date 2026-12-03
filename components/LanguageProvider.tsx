@@ -23,6 +23,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setLangState(stored ?? detectBrowserLang());
   }, []);
 
+  // Sans cela, <html lang="en"> reste affiche a un visiteur francais : le
+  // navigateur propose alors de traduire la page, et sa traduction automatique
+  // renomme le lieu (« le cherine » devient « la cherie ») et les pastilles de
+  // langue. On declare la langue reellement affichee.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   function setLang(l: ConsumerLang) {
     setLangState(l);
     window.localStorage.setItem(STORAGE_KEY, l);

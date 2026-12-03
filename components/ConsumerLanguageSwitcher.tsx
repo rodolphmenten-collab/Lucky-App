@@ -9,7 +9,7 @@ export function ConsumerLanguageSwitcher() {
   const { lang, setLang } = useLanguage();
 
   return (
-    <div className="inline-flex rounded-full border hairline p-0.5">
+    <div className="notranslate inline-flex rounded-full border hairline p-0.5" translate="no">
       {SUPPORTED_LANGS.map((l) => (
         <button
           key={l}
