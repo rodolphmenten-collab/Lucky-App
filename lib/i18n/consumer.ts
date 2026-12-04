@@ -125,7 +125,7 @@ const copie = {
       leftMessage: "You've left",
       rejoin: 'Rejoin',
     },
-    nav: { waves: 'Waves', messages: 'Messages', profile: 'Profile' },
+    nav: { messages: 'Messages', profile: 'Profile' },
     join: {
       title: 'Who\u2019s here tonight',
       cta: 'See who\u2019s here',
@@ -157,9 +157,9 @@ const copie = {
       privacyLink: 'Privacy Policy',
       poweredBy: 'Powered by Lucky',
       termsRequired: 'Please confirm you are 18 or over and accept the Terms of Use to continue.',
-      enableNotifications: 'Get notified about waves & messages',
+      enableNotifications: 'Get notified about new messages',
       notificationsEnabled: 'Notifications on',
-      iosInstallTitle: "Don't miss a wave or message",
+      iosInstallTitle: "Don't miss a message",
       iosInstallBody: (venue: string) =>
         `Add ${venue} to your Home Screen to get notified — tap the Share button below, then "Add to Home Screen".`,
       iosInstallDismiss: 'Maybe later',
@@ -236,11 +236,9 @@ const copie = {
     },
     matches: {
       title: 'Messages',
-      wavesHeading: 'Waves',
       messagesHeading: 'Messages',
       noMatches: "No conversations yet. Write to someone at a venue you're both in.",
       backTo: '← Back to',
-      wavedAtYouSuffix: 'waved at you',
     },
     profile: {
       linkedinLink: 'LinkedIn profile ↗',
@@ -308,7 +306,7 @@ const copie = {
       leftMessage: 'Vous avez quitté',
       rejoin: 'Rejoindre',
     },
-    nav: { waves: 'Waves', messages: 'Messages', profile: 'Profil' },
+    nav: { messages: 'Messages', profile: 'Profil' },
     join: {
       title: 'Qui est là, ce soir',
       cta: 'Voir qui est là',
@@ -340,9 +338,9 @@ const copie = {
       privacyLink: 'Politique de Confidentialité',
       poweredBy: 'Propulsé par Lucky',
       termsRequired: "Merci de confirmer votre majorité et d'accepter les Conditions d'Utilisation pour continuer.",
-      enableNotifications: 'Être notifié des waves et messages',
+      enableNotifications: 'Être notifié des nouveaux messages',
       notificationsEnabled: 'Notifications activées',
-      iosInstallTitle: 'Ne ratez aucun wave ou message',
+      iosInstallTitle: 'Ne ratez aucun message',
       iosInstallBody: (venue: string) =>
         `Ajoutez ${venue} à votre écran d’accueil pour être notifié — appuyez sur le bouton Partager ci-dessous, puis « Sur l’écran d’accueil ».`,
       iosInstallDismiss: 'Plus tard',
@@ -419,11 +417,9 @@ const copie = {
     },
     matches: {
       title: 'Messages',
-      wavesHeading: 'Waves',
       messagesHeading: 'Messages',
       noMatches: 'Aucune conversation pour l\u2019instant. Écrivez à quelqu\u2019un dans un lieu que vous partagez.',
       backTo: '← Retour à',
-      wavedAtYouSuffix: 'vous a fait signe',
     },
     profile: {
       linkedinLink: 'Profil LinkedIn ↗',
@@ -491,7 +487,7 @@ const copie = {
       leftMessage: 'Has salido de',
       rejoin: 'Volver a entrar',
     },
-    nav: { waves: 'Saludos', messages: 'Mensajes', profile: 'Perfil' },
+    nav: { messages: 'Mensajes', profile: 'Perfil' },
     join: {
       title: 'Quién está aquí esta noche',
       cta: 'Ver quién está aquí',
@@ -602,11 +598,9 @@ const copie = {
     },
     matches: {
       title: 'Mensajes',
-      wavesHeading: 'Saludos',
       messagesHeading: 'Mensajes',
       noMatches: 'Aún no tienes conversaciones. Escribe a alguien en un lugar que compartís.',
       backTo: '← Volver a',
-      wavedAtYouSuffix: 'te saludó',
     },
     profile: {
       linkedinLink: 'Perfil de LinkedIn ↗',

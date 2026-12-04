@@ -73,7 +73,7 @@ export const landingCopy = {
       },
       {
         eyebrow: 'The conversation',
-        title: 'From a wave to a drink on your menu.',
+        title: 'From a first message to a drink on your menu.',
         body: 'One tap is enough to signal interest. If it’s mutual, the conversation opens right away — and either of them can offer the other something from your menu, at a Lucky discount, without leaving their table.',
       },
       {
