@@ -30,7 +30,7 @@ export function PerformancePanel({
     { label: 'Vérifiés maintenant', valeur: stats?.verified_now ?? 0 },
     { label: "Check-ins aujourd'hui", valeur: stats?.checkins_today ?? 0 },
     { label: 'Visiteurs uniques', valeur: stats?.unique_visitors_today ?? 0 },
-    { label: "Waves aujourd'hui", valeur: stats?.waves_today ?? 0 },
+    { label: "Premiers messages aujourd'hui", valeur: stats?.waves_today ?? 0 },
     { label: "Matches aujourd'hui", valeur: stats?.matches_today ?? 0 },
   ];
 
