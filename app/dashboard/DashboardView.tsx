@@ -74,7 +74,7 @@ export function DashboardView({
     { label: 'Vérifiés maintenant', value: stats?.verified_now ?? 0 },
     { label: "Check-ins aujourd'hui", value: stats?.checkins_today ?? 0 },
     { label: "Visiteurs uniques aujourd'hui", value: stats?.unique_visitors_today ?? 0 },
-    { label: "Waves aujourd'hui", value: stats?.waves_today ?? 0 },
+    { label: "Premiers messages aujourd'hui", value: stats?.waves_today ?? 0 },
     { label: "Matches aujourd'hui", value: stats?.matches_today ?? 0 },
   ];
 
