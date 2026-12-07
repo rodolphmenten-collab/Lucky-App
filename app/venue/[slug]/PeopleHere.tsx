@@ -18,7 +18,7 @@ const FILTER_VALUES: (Intention | 'all')[] = ['all', 'dating', 'business', 'soci
 // How often we quietly re-check GPS in the background to catch someone who has
 // physically left without telling the app. Not so frequent that it drains battery
 // or spams location prompts, frequent enough to feel "automatic".
-const AUTO_LOCATION_CHECK_SECONDS = 180;
+const AUTO_LOCATION_CHECK_SECONDS = 120;
 
 export function PeopleHere({
   venueSlug,
@@ -128,12 +128,28 @@ export function PeopleHere({
         () => {
           // Permission denied or unavailable — silently skip, fallback still applies.
         },
-        { enableHighAccuracy: false, timeout: 8000, maximumAge: 60_000 }
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 15_000 }
       );
     };
 
+    // Premiere soiree au Cherine : quelqu'un parti du lieu gardait l'acces a la
+    // salle. La verification existait, mais elle n'avait lieu qu'au bout d'un
+    // intervalle, et uniquement si l'onglet etait reste ouvert. Les deux cas
+    // reels sont justement l'inverse : on rouvre la page une fois dehors, ou on
+    // revient sur l'onglet apres avoir quitte les lieux. On verifie donc tout
+    // de suite, et a chaque retour sur l'onglet.
+    runAutoCheck();
+
+    const auRetour = () => {
+      if (document.visibilityState === 'visible') runAutoCheck();
+    };
+    document.addEventListener('visibilitychange', auRetour);
+
     const interval = setInterval(runAutoCheck, AUTO_LOCATION_CHECK_SECONDS * 1000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', auRetour);
+    };
   }, [checkInId, venueName]);
 
   // "Still here?" re-verification prompt — the fallback for when background GPS

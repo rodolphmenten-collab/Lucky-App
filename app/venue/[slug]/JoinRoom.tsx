@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useLanguage } from '@/components/LanguageProvider';
 import { ConsumerLanguageSwitcher } from '@/components/ConsumerLanguageSwitcher';
-import { LocationPermissionHelp } from '@/components/LocationPermissionHelp';
+import { LocationPermissionHelp, detecterPlateforme, type PlateformeAide } from '@/components/LocationPermissionHelp';
 
 export function JoinRoom({
   venueId,
@@ -127,6 +127,24 @@ export function JoinRoom({
     requestLocation();
   }
 
+  // La plateforme n'est lisible que dans le navigateur : au premier rendu
+  // serveur on ne sait rien, et annoncer le mauvais bouton serait pire que
+  // de n'en annoncer aucun.
+  const [plateforme, setPlateforme] = useState<PlateformeAide>('desktop');
+  const [lienCopie, setLienCopie] = useState(false);
+  useEffect(() => {
+    setPlateforme(detecterPlateforme(navigator.userAgent));
+  }, []);
+
+  async function copierLien() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setLienCopie(true);
+    } catch {
+      setLienCopie(false);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-sm text-center">
       <div className="mb-6 flex justify-center">
@@ -162,14 +180,30 @@ export function JoinRoom({
         </label>
       )}
 
-      <Button onClick={handleJoin} disabled={state === 'locating'} className="mt-6 w-full">
+      {/* La fenetre du telephone est le vrai moment de bascule : elle surgit
+          sans prevenir et beaucoup refusent par reflexe. Premiere soiree au
+          Cherine, c'est ce qui a bloque le plus de monde. On l'annonce donc
+          AVANT le bouton, en grand, en nommant le bouton exact a toucher, et
+          le texte change selon le telephone et le navigateur. */}
+      {state !== 'locating' && (
+        <div className="mt-6 rounded-2xl border border-brass/50 bg-brass/[0.07] px-5 py-4 text-left">
+          <p className="text-base font-medium leading-snug text-bone">{t.join.promptFort[plateforme]}</p>
+          <p className="mt-2 text-xs leading-relaxed text-bone-dim">{t.join.promptPourquoi}</p>
+          {plateforme === 'inApp' && (
+            <button
+              type="button"
+              onClick={copierLien}
+              className="mt-3 w-full rounded-full border border-brass/50 px-4 py-2.5 text-sm text-brass"
+            >
+              {lienCopie ? t.join.lienCopie : t.join.copierLien}
+            </button>
+          )}
+        </div>
+      )}
+
+      <Button onClick={handleJoin} disabled={state === 'locating'} className="mt-4 w-full">
         {state === 'locating' ? t.join.confirming : t.join.cta}
       </Button>
-
-      {/* La popup du telephone est le vrai moment de bascule : elle surgit sans
-          prevenir, et beaucoup refusent par reflexe. Annoncee une ligne plus
-          tot, elle cesse d'etre une surprise et devient une etape attendue. */}
-      {state !== 'locating' && <p className="mt-3 text-[11px] leading-relaxed text-bone-faint">{t.join.promptHint}</p>}
 
       {state === 'out_of_range' && (
         <div className="mt-4 space-y-1">

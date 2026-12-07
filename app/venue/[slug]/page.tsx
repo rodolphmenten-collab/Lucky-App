@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { JoinRoom } from './JoinRoom';
 import { PeopleHere } from './PeopleHere';
 import { SuivreLieu } from './SuivreLieu';
+import { InstagramLieu } from '@/components/InstagramLieu';
 import { PeopleCountLine } from './PeopleCountLine';
 
 /**
@@ -18,7 +19,7 @@ export default async function VenuePage({ params }: { params: { slug: string } }
 
   const { data: venue } = await supabase
     .from('venues')
-    .select('id, slug, name, city, type, checkin_duration_minutes, cover_photo_url, active')
+    .select('id, slug, name, city, type, checkin_duration_minutes, cover_photo_url, active, instagram_url')
     .eq('slug', params.slug)
     .maybeSingle();
 
@@ -137,6 +138,13 @@ export default async function VenuePage({ params }: { params: { slug: string } }
                 l'acces au service a l'acceptation de recevoir des e-mails. */}
             <div className="mx-auto max-w-sm">
               <SuivreLieu venueId={venue.id} venueName={venue.name} dejaSuivi={dejaSuivi} />
+              {/* Le seul lien qui subsiste quand la salle se vide. Affiche
+                  seulement si le lieu a renseigne son compte dans le CRM :
+                  un bouton qui menerait a une recherche vide vaudrait moins
+                  que pas de bouton du tout. */}
+              {venue.instagram_url && (
+                <InstagramLieu url={venue.instagram_url} venueName={venue.name} />
+              )}
             </div>
           </>
         )}
