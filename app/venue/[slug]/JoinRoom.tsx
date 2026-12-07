@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { useLanguage } from '@/components/LanguageProvider';
 import { ConsumerLanguageSwitcher } from '@/components/ConsumerLanguageSwitcher';
-import { LocationPermissionHelp, detecterPlateforme, type PlateformeAide } from '@/components/LocationPermissionHelp';
+import { LocationPermissionHelp } from '@/components/LocationPermissionHelp';
 
 export function JoinRoom({
   venueId,
@@ -87,8 +87,10 @@ export function JoinRoom({
         navigator.geolocation.getCurrentPosition(
           attemptCheckin,
           () => {
-            setState('error');
-            setErrorMsg(t.join.needsLocation);
+            // Du point de vue de la personne, un refus et un silence sont la
+            // meme chose : le navigateur n'a pas demande. Meme ecran, donc.
+            setState('idle');
+            setShowLocationHelp(true);
           },
           { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
         );
@@ -125,24 +127,6 @@ export function JoinRoom({
     }
 
     requestLocation();
-  }
-
-  // La plateforme n'est lisible que dans le navigateur : au premier rendu
-  // serveur on ne sait rien, et annoncer le mauvais bouton serait pire que
-  // de n'en annoncer aucun.
-  const [plateforme, setPlateforme] = useState<PlateformeAide>('desktop');
-  const [lienCopie, setLienCopie] = useState(false);
-  useEffect(() => {
-    setPlateforme(detecterPlateforme(navigator.userAgent));
-  }, []);
-
-  async function copierLien() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setLienCopie(true);
-    } catch {
-      setLienCopie(false);
-    }
   }
 
   return (
@@ -187,17 +171,8 @@ export function JoinRoom({
           le texte change selon le telephone et le navigateur. */}
       {state !== 'locating' && (
         <div className="mt-6 rounded-2xl border border-brass/50 bg-brass/[0.07] px-5 py-4 text-left">
-          <p className="text-base font-medium leading-snug text-bone">{t.join.promptFort[plateforme]}</p>
+          <p className="text-base font-medium leading-snug text-bone">{t.join.promptFort}</p>
           <p className="mt-2 text-xs leading-relaxed text-bone-dim">{t.join.promptPourquoi}</p>
-          {plateforme === 'inApp' && (
-            <button
-              type="button"
-              onClick={copierLien}
-              className="mt-3 w-full rounded-full border border-brass/50 px-4 py-2.5 text-sm text-brass"
-            >
-              {lienCopie ? t.join.lienCopie : t.join.copierLien}
-            </button>
-          )}
         </div>
       )}
 
