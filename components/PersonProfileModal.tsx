@@ -35,6 +35,9 @@ export function PersonProfileModal({
   const { t, lang } = useLanguage();
   const allPhotos = [person.photo_url, ...(person.photos ?? [])].filter(Boolean) as string[];
   const [photoIndex, setPhotoIndex] = useState(0);
+  // Les photos etaient lisibles en vignette seulement : on ne distinguait pas
+  // un visage. Un appui les ouvre en plein ecran, un second les referme.
+  const [photoPleinEcran, setPhotoPleinEcran] = useState(false);
 
   // On fait défiler les photos au doigt, pas en tapant sur l'écran : taper
   // servait déjà à ouvrir le profil, et les deux gestes se confondaient.
@@ -79,7 +82,12 @@ export function PersonProfileModal({
         >
           {allPhotos.length > 0 && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={allPhotos[photoIndex]} alt="" className="h-full w-full object-cover" />
+            <img
+              src={allPhotos[photoIndex]}
+              alt=""
+              onClick={() => setPhotoPleinEcran(true)}
+              className="h-full w-full cursor-zoom-in object-cover"
+            />
           )}
 
           {allPhotos.length > 1 && (
@@ -159,6 +167,30 @@ export function PersonProfileModal({
           <ReportProfile userId={person.user_id} onDone={onClose} />
         </div>
       </div>
+
+      {photoPleinEcran && allPhotos.length > 0 && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black p-2"
+          onClick={() => setPhotoPleinEcran(false)}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={allPhotos[photoIndex]}
+            alt=""
+            className="max-h-full max-w-full cursor-zoom-out object-contain"
+          />
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setPhotoPleinEcran(false);
+            }}
+            aria-label="Fermer"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-xl text-bone"
+          >
+            &times;
+          </button>
+        </div>
+      )}
     </div>,
     document.body
   );

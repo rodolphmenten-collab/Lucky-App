@@ -55,25 +55,25 @@ export function LocationPermissionHelp({ onDismiss }: { onDismiss?: () => void }
 
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-6">
-      <div className="w-full max-w-sm rounded-t-3xl border hairline bg-ink-900 p-6 sm:rounded-3xl">
-        <p className="font-display text-xl italic text-bone">{t.join.locationHelpTitle}</p>
+      <div className="max-h-[92vh] w-full max-w-sm overflow-y-auto rounded-t-3xl border hairline bg-ink-900 p-7 sm:rounded-3xl">
+        <p className="font-display text-2xl italic text-bone">{t.join.locationHelpTitle}</p>
         {!dansUneApp && (
           <>
-            <p className="mt-2 text-xs leading-relaxed text-bone-dim">{t.join.locationHelpBody}</p>
+            <p className="mt-3 text-sm leading-relaxed text-bone-dim">{t.join.locationHelpBody}</p>
             {/* Autoriser la position dans les reglages ne suffit pas : la page
                 doit etre rechargee pour que le navigateur en tienne compte. On
                 le dit, et le bouton recharge vraiment au lieu de redemander. */}
-            <p className="mt-2 text-xs leading-relaxed text-brass">{t.join.locationHelpReload}</p>
+            <p className="mt-3 text-sm leading-relaxed text-brass">{t.join.locationHelpReload}</p>
           </>
         )}
 
-        <ol className="mt-5 space-y-3">
+        <ol className="mt-6 space-y-4">
           {steps.map((step, i) => (
             <li key={i} className="flex gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-brass/50 font-mono text-[11px] text-brass">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-brass/50 font-mono text-sm text-brass">
                 {i + 1}
               </span>
-              <span className="pt-0.5 text-sm text-bone-dim">{step}</span>
+              <span className="pt-1 text-base leading-snug text-bone">{step}</span>
             </li>
           ))}
         </ol>

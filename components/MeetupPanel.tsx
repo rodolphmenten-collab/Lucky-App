@@ -233,12 +233,12 @@ export function MeetupPanel({
 
       {confirmed && meetup && (
         <div className="rounded-2xl border border-brass/40 bg-brass/5 px-5 py-4 text-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-brass">{copy.codeLabel}</p>
-          <p className="mt-1 font-display text-3xl tracking-[0.2em] text-bone">{meetup.code}</p>
-          {/* La remise s'annonce ici, en clair, parce que le bouton qui permet
-              d'en profiter est juste dessous. Le cadre ne nomme aucune marque :
-              pour la personne, l'avantage vient du lieu. */}
-          <p className="mt-3 text-xs leading-relaxed text-bone-dim">
+          {/* Le code de rencontre a ete retire : deux codes dans la meme
+              soiree, l'un sans contrepartie, l'autre a presenter au bar, c'est
+              un code de trop. Le seul code qui existe maintenant est celui du
+              bon, emis quand une commande est passee. Le cadre ne nomme aucune
+              marque : pour la personne, l'avantage vient du lieu. */}
+          <p className="text-xs leading-relaxed text-bone-dim">
             {discountPercent > 0 ? copy.matchCheer(discountPercent) : copy.matchCheerNoDiscount}
           </p>
           {perkLabel && (
