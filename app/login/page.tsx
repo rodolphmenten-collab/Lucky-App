@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
@@ -28,6 +28,14 @@ function LoginForm() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'verifying' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Six chiffres : plus rien a decider, on valide.
+  useEffect(() => {
+    if (codeSent && code.length === 6 && status !== 'verifying') {
+      handleVerifyCode();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, codeSent]);
+
   async function handleSendCode(e: React.FormEvent) {
     e.preventDefault();
     setStatus('sending');
@@ -50,8 +58,8 @@ function LoginForm() {
     setCodeSent(true);
   }
 
-  async function handleVerifyCode(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleVerifyCode(e?: React.FormEvent) {
+    e?.preventDefault();
     setStatus('verifying');
     setErrorMsg('');
     const supabase = createClient();
@@ -80,15 +88,19 @@ function LoginForm() {
           <p className="rounded-2xl border hairline bg-ink-800 p-5 text-sm text-bone-dim">
             {t.login.codeSentTo} <span className="text-bone">{email}</span>
           </p>
+          {/* Meme saisie assistee qu'a l'inscription : iOS propose le code lu
+              dans Mail au-dessus du clavier, et le champ se valide seul. */}
           <input
             type="text"
             inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
             required
             placeholder={t.login.codePlaceholder}
-            maxLength={10}
+            maxLength={6}
             value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-            className="w-full rounded-full border hairline bg-transparent px-5 py-3 text-center text-lg tracking-[0.3em] text-bone placeholder:text-bone-faint focus:border-brass"
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            className="w-full rounded-full border hairline bg-transparent px-5 py-4 text-center text-2xl tracking-[0.4em] text-bone placeholder:text-bone-faint focus:border-brass"
           />
           <Button type="submit" disabled={status === 'verifying' || code.length < 6} className="w-full">
             {status === 'verifying' ? t.login.verifying : t.login.continue}
