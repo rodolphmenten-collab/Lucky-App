@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { isPlatformAdminEmail } from '@/lib/admin';
 import { getAdminViewingVenueId } from '@/lib/adminViewing';
-import { getAttributionStats, getTodayOrders } from '@/lib/attribution';
+import { getAttributionStats, getTodayOrders, getPendingOrders } from '@/lib/attribution';
 import { DashboardView } from './DashboardView';
 
 export default async function DashboardPage() {
@@ -34,10 +34,11 @@ export default async function DashboardPage() {
       );
     }
 
-    const [{ data: stats }, attribution, todayOrders] = await Promise.all([
+    const [{ data: stats }, attribution, todayOrders, bonsEnAttente] = await Promise.all([
       service.rpc('venue_dashboard_stats', { p_venue_id: venue.id }).maybeSingle(),
       getAttributionStats(service, venue.id, venue.average_ticket_cents ?? null),
       getTodayOrders(service, venue.id),
+      getPendingOrders(service, venue.id),
     ]);
 
     return (
@@ -47,6 +48,7 @@ export default async function DashboardPage() {
         venues={[venue]}
         attribution={attribution}
         todayOrders={todayOrders}
+        bonsEnAttente={bonsEnAttente}
         isAdminViewing
       />
     );
@@ -75,10 +77,11 @@ export default async function DashboardPage() {
   // agréger en service role (le calcul lit des tables que le patron n'a pas à
   // pouvoir interroger ligne à ligne).
   const serviceForStats = createServiceClient();
-  const [{ data: stats }, attribution, todayOrders] = await Promise.all([
+  const [{ data: stats }, attribution, todayOrders, bonsEnAttente] = await Promise.all([
     supabase.rpc('venue_dashboard_stats', { p_venue_id: venue.id }).maybeSingle(),
     getAttributionStats(serviceForStats, venue.id, venue.average_ticket_cents ?? null),
     getTodayOrders(serviceForStats, venue.id),
+    getPendingOrders(serviceForStats, venue.id),
   ]);
 
   return (
@@ -88,6 +91,7 @@ export default async function DashboardPage() {
       venues={adminRows.map((r: any) => r.venues)}
       attribution={attribution}
       todayOrders={todayOrders}
+      bonsEnAttente={bonsEnAttente}
     />
   );
 }

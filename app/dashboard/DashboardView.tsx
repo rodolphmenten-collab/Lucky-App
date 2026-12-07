@@ -32,6 +32,7 @@ export function DashboardView({
   venues,
   attribution,
   todayOrders = [],
+  bonsEnAttente = [],
   isAdminViewing = false,
 }: {
   venue: VenueLite;
@@ -39,6 +40,7 @@ export function DashboardView({
   venues: VenueLite[];
   attribution: AttributionStats | null;
   todayOrders?: TodayOrder[];
+  bonsEnAttente?: TodayOrder[];
   isAdminViewing?: boolean;
 }) {
   const qrRef = useRef<HTMLDivElement>(null);
@@ -219,8 +221,61 @@ export function DashboardView({
               <p className="mt-4 text-xs text-bone-dim">
                 {attribution.ordersPending} bon{attribution.ordersPending > 1 ? 's' : ''} émis (
                 {formatPrice(attribution.revenuePendingCents)}) en attente de confirmation de
-                réception — pas encore compté.
+                réception — pas encore compté.{' '}
+                <a href="#bons-en-attente" className="text-brass underline">
+                  Les voir
+                </a>
               </p>
+            )}
+
+            {/* Les bons en attente ne sont pas forcement du jour : un bon emis
+                un soir de soiree restait compte le lendemain mais n'apparaissait
+                nulle part, le tableau ne montrant que la journee en cours. Ce
+                sont pourtant les seuls qui demandent une action. */}
+            {bonsEnAttente.length > 0 && (
+              <div id="bons-en-attente" className="mt-6 rounded-2xl border border-brass/40 bg-brass/5 p-5">
+                <p className="text-sm text-bone">
+                  Bons en attente ({bonsEnAttente.length})
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-bone-dim">
+                  Émis mais pas encore confirmés comme servis. Tant qu’ils le restent, ils ne
+                  comptent pas dans le chiffre d’affaires.
+                </p>
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="text-bone-faint">
+                      <tr>
+                        <th className="py-2 pr-3 font-normal">Date</th>
+                        <th className="py-2 pr-3 font-normal">Code</th>
+                        <th className="py-2 pr-3 font-normal">Article</th>
+                        <th className="py-2 pr-3 text-right font-normal">Encaissé</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-bone-dim">
+                      {bonsEnAttente.map((o) => (
+                        <tr key={o.id} className="border-t hairline">
+                          <td className="py-2 pr-3 font-mono">
+                            {new Date(o.created_at).toLocaleString('fr-FR', {
+                              day: '2-digit',
+                              month: '2-digit',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </td>
+                          <td className="py-2 pr-3 font-mono tracking-[0.1em] text-brass">{o.code}</td>
+                          <td className="py-2 pr-3 text-bone">{o.item_name}</td>
+                          <td className="py-2 pr-3 text-right text-bone">
+                            {formatPrice(o.net_price_cents ?? o.price_cents)}
+                            {o.discount_percent > 0 && (
+                              <span className="text-bone-faint"> (-{o.discount_percent}%)</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
             )}
 
             {/* ---- Recoupement caisse ------------------------------------- */}
