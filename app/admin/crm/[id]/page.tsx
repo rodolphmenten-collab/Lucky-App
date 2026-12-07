@@ -882,6 +882,14 @@ export default async function CrmVenuePage({
             </select>
           </label>
           <Input name="address" label="Adresse" defaultValue={c.address} />
+          {/* Affiche comme bouton « Suivre » dans la salle : c'est le seul lien
+              qui subsiste une fois la soiree finie. */}
+          <Input
+            name="instagram_url"
+            label="Instagram du lieu (https://instagram.com/…)"
+            type="url"
+            defaultValue={c.instagram_url}
+          />
           <Input name="contact_name" label="Contact" defaultValue={c.contact_name} />
           <Input name="contact_role" label="Rôle du contact" defaultValue={c.contact_role} />
           <Input name="contact_email" label="Email" type="email" defaultValue={c.contact_email} />
