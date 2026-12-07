@@ -68,6 +68,35 @@ export async function getTodayOrders(
 }
 
 /**
+ * Les bons encore en attente, quelle que soit leur date.
+ *
+ * Le tableau du tableau de bord ne montrait que la journee en cours, alors que
+ * le compteur « bons en attente » couvre tout le mois. Un bon emis un soir de
+ * soiree devenait donc invisible des le lendemain, tout en restant compte :
+ * le patron lisait « 1 bon en attente » sans aucun moyen d'y acceder. Ce sont
+ * precisement ceux-la qui demandent une action.
+ */
+export async function getPendingOrders(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  service: any,
+  venueId: string,
+  days = 60
+): Promise<TodayOrder[]> {
+  const depuis = new Date(Date.now() - days * 24 * 3600 * 1000);
+
+  const { data } = await service
+    .from('lucky_orders')
+    .select('id, code, item_name, price_cents, discount_percent, net_price_cents, status, created_at')
+    .eq('venue_id', venueId)
+    .eq('status', 'pending')
+    .gte('created_at', depuis.toISOString())
+    .order('created_at', { ascending: false })
+    .limit(100);
+
+  return (data ?? []) as TodayOrder[];
+}
+
+/**
  * Le detail des bons sur une periode, pour la fiche admin.
  *
  * Le total « CA genere » ne se verifie pas : sans la liste des bons qui le
