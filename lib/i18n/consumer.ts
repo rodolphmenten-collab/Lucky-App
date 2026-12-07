@@ -129,14 +129,8 @@ const copie = {
     join: {
       title: 'Who\u2019s here tonight',
       cta: 'See who\u2019s here',
-      subtitle: (venue: string) =>
-        `Your phone confirms you\u2019re at ${venue} — that\u2019s all that stands between you and the room. Your position is never stored, and never shown to anyone.`,
-      promptHint: 'Your phone will ask for permission \u2014 tap \u201cAllow\u201d.',
-      // Dit avant la fenetre du telephone, en gros, et nomme le bouton exact a
-      // toucher : c'est la seule seconde ou la personne decide, et un refus
-      // reflexe coute tout le reste du parcours.
-      promptFort: 'Your phone is about to ask for your location. Accept \u2014 that is what proves you are in the venue.',
-      promptPourquoi: 'Only to confirm you are in the venue. Your position is never stored, and never shown to anyone.',
+      promptFort: 'Your phone is about to ask for your location. Accept.',
+      promptPourquoi: 'That is what proves you are here. It is never stored, and never shown to anyone.',
       suivreInstagram: 'Follow on Instagram',
       confirming: 'Confirming…',
       outOfRange: (venue: string) => `You don't look close enough to ${venue} yet. Move inside the venue and try again.`,
@@ -313,11 +307,8 @@ const copie = {
     join: {
       title: 'Qui est là, ce soir',
       cta: 'Voir qui est là',
-      subtitle: (venue: string) =>
-        `Votre téléphone confirme que vous êtes bien ${auLieu(venue)} — c’est tout ce qui vous sépare de la salle. Votre position n’est ni enregistrée, ni montrée à personne.`,
-      promptHint: 'Votre téléphone va demander l’autorisation — touchez « Autoriser ».',
-      promptFort: 'Votre téléphone va vous demander votre position. Acceptez : c’est ce qui prouve que vous êtes dans le lieu.',
-      promptPourquoi: 'Uniquement pour vérifier que vous êtes bien dans le lieu. Votre position n’est pas enregistrée, et n’est montrée à personne.',
+      promptFort: 'Votre téléphone va vous demander votre position. Acceptez.',
+      promptPourquoi: 'C’est ce qui prouve que vous êtes sur place. Elle n’est ni enregistrée, ni montrée à personne.',
       suivreInstagram: 'Suivre sur Instagram',
       confirming: 'Confirmation…',
       outOfRange: (venue: string) => `Vous ne semblez pas assez proche ${duLieu(venue)} pour l'instant. Rapprochez-vous et réessayez.`,
@@ -494,11 +485,8 @@ const copie = {
     join: {
       title: 'Quién está aquí esta noche',
       cta: 'Ver quién está aquí',
-      subtitle: (venue: string) =>
-        `Tu teléfono confirma que estás en ${venue} — es lo único que te separa de la sala. Tu posición no se guarda ni se muestra a nadie.`,
-      promptHint: 'Tu teléfono te pedirá permiso — toca «Permitir».',
-      promptFort: 'Tu teléfono te va a pedir tu ubicación. Acepta: es lo que demuestra que estás en el local.',
-      promptPourquoi: 'Solo para comprobar que estás en el local. Tu posición no se guarda y no se muestra a nadie.',
+      promptFort: 'Tu teléfono te va a pedir tu ubicación. Acepta.',
+      promptPourquoi: 'Es lo que demuestra que estás aquí. No se guarda y no se muestra a nadie.',
       suivreInstagram: 'Seguir en Instagram',
       confirming: 'Confirmando…',
       outOfRange: (venue: string) => `Parece que no estás lo bastante cerca de ${venue} todavía. Acércate y vuelve a intentarlo.`,
