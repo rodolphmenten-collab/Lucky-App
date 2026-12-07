@@ -299,16 +299,6 @@ export function ChatThread({
         <div ref={bottomRef} />
       </div>
 
-      {messages.length === 0 && (
-        <button
-          onClick={suggestOpener}
-          disabled={suggesting}
-          className="mb-3 self-start rounded-full border border-brass/40 px-4 py-2 text-xs text-brass hover:bg-brass/10"
-        >
-          {suggesting ? t.chat.suggesting : t.chat.suggestOpener}
-        </button>
-      )}
-
       {attente && (
         <p className="mt-3 rounded-2xl border border-brass/40 bg-brass/5 px-4 py-3 text-xs leading-relaxed text-bone-dim">
           {attente}
