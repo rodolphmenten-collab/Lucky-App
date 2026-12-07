@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { ensureUploadableImage } from '@/lib/imageUpload';
 import { useLanguage } from '@/components/LanguageProvider';
@@ -98,6 +98,15 @@ export function OnboardingForm({
     setPhotoFile(uploadable);
     setPhotoPreview(URL.createObjectURL(uploadable));
   }
+
+  // Six chiffres saisis ou proposes par le clavier : il n'y a plus rien a
+  // decider, on valide. Le bouton reste la pour qui prefere le toucher.
+  useEffect(() => {
+    if (codeSent && code.length === 6 && verifyStatus !== 'verifying') {
+      handleVerifyCode();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, codeSent]);
 
   async function saveProfile(uid: string, skipIfExists: boolean) {
     if (skipIfExists) {
@@ -212,8 +221,8 @@ export function OnboardingForm({
     setCodeSent(true);
   }
 
-  async function handleVerifyCode(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleVerifyCode(e?: React.FormEvent) {
+    e?.preventDefault();
     setVerifyStatus('verifying');
     setVerifyError('');
 
@@ -255,15 +264,23 @@ export function OnboardingForm({
             <p className="rounded-2xl border hairline bg-ink-800 p-5 text-sm text-bone-dim">
               {t.login.codeSentTo} <span className="text-bone">{email}</span>
             </p>
+            {/* autoComplete="one-time-code" est ce qui permet a iOS de proposer
+                le code lu dans Mail juste au-dessus du clavier : sans cet
+                attribut, la personne doit sortir de la page, ouvrir sa boite,
+                retenir six chiffres et revenir. Le champ se valide tout seul
+                des que les six chiffres sont la, pour supprimer le dernier
+                geste inutile. */}
             <input
               type="text"
               inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
               required
               placeholder={t.login.codePlaceholder}
-              maxLength={10}
+              maxLength={6}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-              className="w-full rounded-full border hairline bg-transparent px-5 py-3 text-center text-lg tracking-[0.3em] text-bone placeholder:text-bone-faint focus:border-brass"
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="w-full rounded-full border hairline bg-transparent px-5 py-4 text-center text-2xl tracking-[0.4em] text-bone placeholder:text-bone-faint focus:border-brass"
             />
             <Button type="submit" disabled={verifyStatus === 'verifying' || code.length < 6} className="w-full">
               {verifyStatus === 'verifying' ? t.login.verifying : t.login.continue}
