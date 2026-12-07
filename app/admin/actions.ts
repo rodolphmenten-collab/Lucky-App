@@ -114,6 +114,7 @@ export async function updateCrmVenue(formData: FormData) {
     category: text('category'),
     country: text('country'),
     address: text('address'),
+    instagram_url: text('instagram_url'),
     contact_name: text('contact_name'),
     contact_role: text('contact_role'),
     contact_email: text('contact_email'),
@@ -179,6 +180,9 @@ export async function updateCrmVenue(formData: FormData) {
     if (city) mirror.city = city;
     mirror.contact_name = text('contact_name');
     mirror.contact_email = text('contact_email');
+    // L'adresse Instagram vit aussi sur `venues` : c'est cette table que lit la
+    // page du lieu, et elle ne doit pas dependre du CRM a chaque affichage.
+    mirror.instagram_url = text('instagram_url');
     await service.from('venues').update(mirror).eq('id', linked.venue_id);
   }
 
