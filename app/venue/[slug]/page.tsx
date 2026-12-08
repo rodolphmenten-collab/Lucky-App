@@ -137,14 +137,15 @@ export default async function VenuePage({ params }: { params: { slug: string } }
             {/* Separe de l'entree dans la salle : on ne conditionne pas
                 l'acces au service a l'acceptation de recevoir des e-mails. */}
             <div className="mx-auto max-w-sm">
-              <SuivreLieu venueId={venue.id} venueName={venue.name} dejaSuivi={dejaSuivi} />
-              {/* Le seul lien qui subsiste quand la salle se vide. Affiche
-                  seulement si le lieu a renseigne son compte dans le CRM :
-                  un bouton qui menerait a une recherche vide vaudrait moins
-                  que pas de bouton du tout. */}
+              {/* Au-dessus de l'opt-in e-mail : c'est le geste que la personne
+                  fait spontanement en fin de soiree. Affiche seulement si le
+                  lieu a renseigne son compte dans le CRM : un bouton qui
+                  menerait a une recherche vide vaudrait moins que pas de
+                  bouton du tout. */}
               {venue.instagram_url && (
                 <InstagramLieu url={venue.instagram_url} venueName={venue.name} />
               )}
+              <SuivreLieu venueId={venue.id} venueName={venue.name} dejaSuivi={dejaSuivi} />
             </div>
           </>
         )}
