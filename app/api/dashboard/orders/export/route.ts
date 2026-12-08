@@ -79,6 +79,9 @@ export async function GET(request: Request) {
   // clôture un mois doit pouvoir ne sortir que ce mois-là.
   const from = url.searchParams.get('from');
   const to = url.searchParams.get('to');
+  // Les bons en attente sont ceux qui demandent une action : pouvoir n'exporter
+  // qu'eux evite de chercher trois lignes au milieu de tout un mois.
+  const etat = url.searchParams.get('status');
 
   let query = service
     .from('lucky_orders')
@@ -86,6 +89,7 @@ export async function GET(request: Request) {
     .eq('venue_id', venueId)
     .order('created_at', { ascending: false });
 
+  if (etat && ['pending', 'served', 'cancelled'].includes(etat)) query = query.eq('status', etat);
   if (from) query = query.gte('created_at', new Date(from).toISOString());
   if (to) {
     // Borne haute inclusive : « jusqu'au 31 » doit contenir le 31 en entier.
