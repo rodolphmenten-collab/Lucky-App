@@ -238,9 +238,19 @@ export function DashboardView({
                   Bons en attente ({bonsEnAttente.length})
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-bone-dim">
-                  Émis mais pas encore confirmés comme servis. Tant qu’ils le restent, ils ne
-                  comptent pas dans le chiffre d’affaires.
+                  Le client a bien reçu son bon, mais personne n’a encore confirmé que le verre a
+                  été servi. Tant que c’est le cas, il ne compte pas dans le chiffre d’affaires
+                  ci-dessus. La confirmation revient à la personne qui a offert, depuis son
+                  téléphone.
                 </p>
+
+                <a
+                  href={`/api/dashboard/orders/export?venueId=${venue.id}&status=pending`}
+                  className="mt-4 inline-block rounded-full border border-brass/50 px-4 py-2 text-[11px] text-brass hover:bg-brass/10"
+                >
+                  Exporter ces bons en CSV
+                </a>
+
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="text-bone-faint">
@@ -248,7 +258,8 @@ export function DashboardView({
                         <th className="py-2 pr-3 font-normal">Date</th>
                         <th className="py-2 pr-3 font-normal">Code</th>
                         <th className="py-2 pr-3 font-normal">Article</th>
-                        <th className="py-2 pr-3 text-right font-normal">Encaissé</th>
+                        <th className="py-2 pr-3 text-right font-normal">Carte</th>
+                        <th className="py-2 pr-3 text-right font-normal">À encaisser</th>
                       </tr>
                     </thead>
                     <tbody className="text-bone-dim">
@@ -264,6 +275,7 @@ export function DashboardView({
                           </td>
                           <td className="py-2 pr-3 font-mono tracking-[0.1em] text-brass">{o.code}</td>
                           <td className="py-2 pr-3 text-bone">{o.item_name}</td>
+                          <td className="py-2 pr-3 text-right">{formatPrice(o.price_cents)}</td>
                           <td className="py-2 pr-3 text-right text-bone">
                             {formatPrice(o.net_price_cents ?? o.price_cents)}
                             {o.discount_percent > 0 && (
