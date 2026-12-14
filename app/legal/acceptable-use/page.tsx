@@ -25,7 +25,7 @@ export default function AcceptableUsePolicy() {
       <p className="mt-6 font-mono text-xs uppercase tracking-[0.3em] text-brass">Rules of use</p>
       <h1 className="mt-2 font-display text-3xl italic text-bone">Acceptable Use Policy</h1>
       <p className="mt-3 text-xs text-bone-faint">
-        Last updated: 22/11/2026 ·{' '}
+        Last updated: 14/12/2026 ·{' '}
         <Link href="/legal/usage?fr=1" className="text-brass underline">
           Version française
         </Link>
@@ -75,7 +75,56 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">3. What is prohibited</h2>
+          <h2 className="text-base font-semibold text-bone">3. Scams and fraud</h2>
+          <p className="mt-2">
+            Scams and fraudulent activity are strictly prohibited on Lucky. The service must not be used
+            to deceive another person, to defraud them of money, goods, crypto-assets, personal data or
+            credentials, or to obtain any advantage from them through deception, false statements or
+            concealment.
+          </p>
+          <p className="mt-2">This includes, without limitation:</p>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            <li>
+              phishing, and any attempt to obtain a password, a login code, a payment card number, bank
+              account details or an identity document, including by impersonating Lucky, a partner venue
+              or a bank;
+            </li>
+            <li>
+              romance scams, meaning building a relationship of trust in order to then ask for money,
+              financial help or a loan;
+            </li>
+            <li>
+              fake investment offers, crypto-asset schemes, Ponzi schemes, pyramid schemes and any
+              financial solicitation presented as an opportunity;
+            </li>
+            <li>
+              selling goods or services that do not exist, that will not be delivered, or that do not
+              match what was advertised;
+            </li>
+            <li>
+              impersonating a person, a company or an institution for the purpose of deceiving someone;
+            </li>
+            <li>
+              sending links, files or codes intended to deceive, to harvest data, or to take control of an
+              account or a device.
+            </li>
+          </ul>
+          <p className="mt-2">
+            This prohibition applies wherever the fraud continues. Making contact on Lucky and then
+            carrying out a scam by messaging app, telephone, email or any other service — off-platform
+            fraud — breaches this policy in exactly the same way as fraud committed inside the
+            application.
+          </p>
+          <p className="mt-2">
+            There is no transaction between users on Lucky: the service provides no means of payment
+            between individuals, and Lucky will never ask you for your banking details or your password.
+            Any account that we have serious reason to believe is being used to scam or defraud is
+            suspended or deleted immediately, without notice, and reported to the competent authorities.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-base font-semibold text-bone">4. What is prohibited</h2>
           <p className="mt-2">On Lucky, it is prohibited:</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>
@@ -119,8 +168,8 @@ export default function AcceptableUsePolicy() {
               purposes;
             </li>
             <li>
-              to ask for money, offer an investment, or request banking details — there is no transaction
-              between users on Lucky;
+              to engage in any scam or fraudulent activity, to ask for money, offer an investment, or
+              request banking details — there is no transaction between users on Lucky;
             </li>
             <li>
               to circumvent presence verification, automate access to the service, or scrape its data;
@@ -165,7 +214,7 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">4. What we have put in place</h2>
+          <h2 className="text-base font-semibold text-bone">5. What we have put in place</h2>
           <p className="mt-2">
             <strong className="text-bone">Presence is verified.</strong> You only see people confirmed to be
             in the same venue at the same time, through a location signal re-checked over the course of the
@@ -192,7 +241,7 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">5. Reporting behaviour</h2>
+          <h2 className="text-base font-semibold text-bone">6. Reporting behaviour</h2>
           <p className="mt-2">
             Every report is reviewed by our team. Write to{' '}
             <a href="mailto:signalement@lucky-app.io" className="text-brass underline">
@@ -208,7 +257,7 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">6. What we do when the rules are broken</h2>
+          <h2 className="text-base font-semibold text-bone">7. What we do when the rules are broken</h2>
           <p className="mt-2">
             Depending on the seriousness of the conduct and whether it is repeated, we may issue a warning,
             restrict access to the service, suspend the account, or delete it permanently.
@@ -301,7 +350,7 @@ export default function AcceptableUsePolicy() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">7. Challenging a decision</h2>
+          <h2 className="text-base font-semibold text-bone">8. Challenging a decision</h2>
           <p className="mt-2">
             If your account has been suspended or deleted and you believe the decision is unjustified, write
             to{' '}
