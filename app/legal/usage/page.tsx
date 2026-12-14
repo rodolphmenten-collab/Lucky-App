@@ -20,7 +20,7 @@ export default function PolitiqueUsage() {
       <p className="mt-6 font-mono text-xs uppercase tracking-[0.3em] text-brass">Règles d'usage</p>
       <h1 className="mt-2 font-display text-3xl italic text-bone">Politique d'usage acceptable</h1>
       <p className="mt-3 text-xs text-bone-faint">
-        Dernière mise à jour : 22/11/2026 ·{' '}
+        Dernière mise à jour : 14/12/2026 ·{' '}
         <Link href="/legal/acceptable-use" className="text-brass underline">
           English version
         </Link>
@@ -71,7 +71,59 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">3. Ce qui est interdit</h2>
+          <h2 className="text-base font-semibold text-bone">3. Escroqueries et fraudes</h2>
+          <p className="mt-2">
+            Les escroqueries et les fraudes sont strictement interdites sur Lucky. Il est interdit
+            d&rsquo;utiliser le Service pour tromper une autre personne, pour lui soutirer de
+            l&rsquo;argent, des biens, des cryptoactifs, des données personnelles ou des identifiants, ou
+            pour obtenir d&rsquo;elle un avantage quelconque par la ruse, le mensonge ou la dissimulation.
+          </p>
+          <p className="mt-2">Sont notamment interdits :</p>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            <li>
+              l&rsquo;hameçonnage (phishing), et toute tentative d&rsquo;obtenir un mot de passe, un code
+              de connexion, un numéro de carte bancaire, un RIB ou une pièce d&rsquo;identité, y compris
+              en se faisant passer pour Lucky, pour un établissement partenaire ou pour une banque ;
+            </li>
+            <li>
+              les escroqueries sentimentales, qui consistent à nouer une relation de confiance pour
+              demander ensuite de l&rsquo;argent, une aide financière ou un prêt ;
+            </li>
+            <li>
+              les fausses offres d&rsquo;investissement, les placements en cryptoactifs, les chaînes de
+              Ponzi, les systèmes pyramidaux et toute sollicitation financière présentée comme une
+              opportunité ;
+            </li>
+            <li>
+              la vente de biens ou de services qui n&rsquo;existent pas, qui ne seront pas livrés ou qui
+              ne correspondent pas à ce qui est annoncé ;
+            </li>
+            <li>
+              l&rsquo;usurpation de l&rsquo;identité d&rsquo;une personne, d&rsquo;une entreprise ou
+              d&rsquo;une institution dans le but de tromper ;
+            </li>
+            <li>
+              l&rsquo;envoi de liens, de fichiers ou de codes destinés à tromper, à collecter des données
+              ou à prendre le contrôle d&rsquo;un compte ou d&rsquo;un appareil.
+            </li>
+          </ul>
+          <p className="mt-2">
+            Cette interdiction vaut quel que soit l&rsquo;endroit où la fraude se poursuit. Une prise de
+            contact sur Lucky suivie d&rsquo;une escroquerie menée par messagerie, par téléphone, par
+            courriel ou sur tout autre service — fraude hors plateforme — constitue un manquement à la
+            présente politique au même titre qu&rsquo;une fraude commise dans l&rsquo;application.
+          </p>
+          <p className="mt-2">
+            Aucune transaction entre utilisateurs n&rsquo;existe sur Lucky : le Service ne comporte aucun
+            moyen de paiement entre personnes, et Lucky ne vous demandera jamais vos coordonnées
+            bancaires ni votre mot de passe. Tout compte pour lequel nous avons des raisons sérieuses de
+            penser qu&rsquo;il sert à escroquer ou à frauder est suspendu ou supprimé immédiatement, sans
+            préavis, et signalé aux autorités compétentes.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-base font-semibold text-bone">4. Ce qui est interdit</h2>
           <p className="mt-2">Il est interdit, sur Lucky :</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>
@@ -119,8 +171,9 @@ export default function PolitiqueUsage() {
               données ou de promotion d'un autre service ;
             </li>
             <li>
-              de demander de l'argent, de proposer un investissement, ou de solliciter des coordonnées
-              bancaires — aucune transaction entre utilisateurs n'existe sur Lucky ;
+              de se livrer à une escroquerie ou à une fraude, de demander de l'argent, de proposer un
+              investissement, ou de solliciter des coordonnées bancaires — aucune transaction entre
+              utilisateurs n'existe sur Lucky ;
             </li>
             <li>
               de contourner la vérification de présence, d'automatiser l'accès au Service, ou d'en extraire
@@ -171,7 +224,7 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">4. Ce que nous avons mis en place</h2>
+          <h2 className="text-base font-semibold text-bone">5. Ce que nous avons mis en place</h2>
           <p className="mt-2">
             <strong className="text-bone">La présence est vérifiée.</strong> On ne voit que des personnes
             confirmées présentes dans le même établissement au même moment, par signal de localisation
@@ -194,7 +247,7 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">5. Signaler un comportement</h2>
+          <h2 className="text-base font-semibold text-bone">6. Signaler un comportement</h2>
           <p className="mt-2">
             Tout signalement est examiné par notre équipe. Écrivez à{' '}
             <a href="mailto:signalement@lucky-app.io" className="text-brass underline">
@@ -210,7 +263,7 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">6. Ce que nous faisons en cas de manquement</h2>
+          <h2 className="text-base font-semibold text-bone">7. Ce que nous faisons en cas de manquement</h2>
           <p className="mt-2">
             Selon la gravité des faits et leur éventuelle répétition, nous pouvons adresser un avertissement,
             restreindre l'accès au Service, suspendre le compte, ou le supprimer définitivement.
@@ -308,7 +361,7 @@ export default function PolitiqueUsage() {
         </section>
 
         <section>
-          <h2 className="text-base font-semibold text-bone">7. Contester une décision</h2>
+          <h2 className="text-base font-semibold text-bone">8. Contester une décision</h2>
           <p className="mt-2">
             Si votre compte a été suspendu ou supprimé et que vous estimez cette décision injustifiée,
             écrivez à{' '}
