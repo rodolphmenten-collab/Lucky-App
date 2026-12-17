@@ -842,18 +842,26 @@ export async function marquerSoireeHonoree(formData: FormData) {
   const service = createServiceClient();
   const { data: fiche } = await service
     .from('crm_venues')
-    .select('venue_id, soiree_offerte')
+    .select('venue_id, soiree_offerte, soiree_date')
     .eq('id', id)
     .maybeSingle();
 
   if (!fiche?.venue_id) return;
+
+  // La soirée est datée du soir où elle a eu lieu, pas du jour où quelqu'un
+  // a pensé à cliquer : on coche souvent le lendemain, parfois la semaine
+  // suivante, et c'est la date de la fiche qui est la bonne. Sans date de
+  // soirée renseignée, il reste l'instant du clic, faute de mieux.
+  const soireeLe = fiche.soiree_date
+    ? new Date(`${fiche.soiree_date}T20:00:00Z`).toISOString()
+    : new Date().toISOString();
 
   // Montant zéro, et non « pas de montant » : c'est ce qui la fait apparaître
   // au tableau de bord parmi les soirées, au lieu de disparaître.
   await service
     .from('venues')
     .update({
-      soiree_paid_at: new Date().toISOString(),
+      soiree_paid_at: soireeLe,
       soiree_amount_cents: 0,
       active: true,
       deactivated_at: null,
@@ -865,7 +873,9 @@ export async function marquerSoireeHonoree(formData: FormData) {
     crm_venue_id: id,
     author_email: user.email,
     kind: 'paiement',
-    body: 'Soirée offerte — lieu activé',
+    body: fiche.soiree_date
+      ? `Soirée offerte du ${new Date(`${fiche.soiree_date}T12:00:00Z`).toLocaleDateString('fr-FR')} — lieu activé`
+      : 'Soirée offerte — lieu activé',
   });
 
   refresh(id);
