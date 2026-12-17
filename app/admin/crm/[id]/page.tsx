@@ -151,6 +151,10 @@ export default async function CrmVenuePage({
 
   const onglet = ongletDepuisUrl(searchParams?.onglet);
 
+  // Le lieu a change de nature : ce qui precede l'abonnement vise devient de
+  // l'historique, et sort des blocs qui disent l'etat du moment.
+  const soireeArchivee = Boolean(c.expected_plan) && !isOneShot(c.expected_plan);
+
   // Le detail des consommations n'est charge que sur l'onglet qui l'affiche :
   // inutile d'interroger la base pour un ecran qu'on ne regarde pas.
   const commandes =
@@ -241,29 +245,34 @@ export default async function CrmVenuePage({
                 testé puis s'est abonné est un abonné. Sinon la soirée prime
                 sur le statut d'abonnement, qui n'a plus rien à dire sur ce
                 lieu — et son montant ne se dit pas « par mois ». */}
+            {/* Des que la fiche vise un abonnement, la soiree n'est plus
+                l'actualite du lieu : la tuile parle de l'abonnement, meme
+                tant qu'il n'est pas signe. */}
             <Tile
-              label={isOneShot(venue.plan) ? 'Soirée' : 'Abonnement'}
+              label={soireeArchivee || !isOneShot(venue.plan) ? 'Abonnement' : 'Soirée'}
               value={
-                !abonneEnCours && venue.soiree_paid_at
+                !abonneEnCours && !soireeArchivee && venue.soiree_paid_at
                   ? (venue.soiree_amount_cents ?? 0) === 0
                     ? 'Offerte'
                     : 'Payée'
-                  : !abonneEnCours && c.soiree_offerte
+                  : !abonneEnCours && !soireeArchivee && c.soiree_offerte
                     ? 'Offerte'
                     : subscriptionStatusLabel(venue.subscription_status)
               }
               sub={
-                !abonneEnCours && venue.soiree_paid_at
+                !abonneEnCours && !soireeArchivee && venue.soiree_paid_at
                   ? `${formatEuros(venue.soiree_amount_cents ?? 0)} · ${new Date(venue.soiree_paid_at).toLocaleDateString('fr-FR')}`
-                  : !abonneEnCours && c.soiree_offerte
+                  : !abonneEnCours && !soireeArchivee && c.soiree_offerte
                     ? `0,00 €${c.soiree_date ? ` · ${new Date(c.soiree_date).toLocaleDateString('fr-FR')}` : ' · à honorer'}`
                   : venue.subscription_status === 'trialing' && trialDays !== null
                     ? `Fin d'essai dans ${Math.max(0, trialDays)} j`
-                    : venue.plan
-                      ? `${formatEuros(PLANS[venue.plan as keyof typeof PLANS]?.monthlyCentsExclTax ?? 0)}${
-                          isOneShot(venue.plan) ? ' la soirée' : '/mois'
-                        }`
-                      : undefined
+                    : soireeArchivee && c.expected_plan
+                      ? `${formatEuros(PLANS[c.expected_plan as keyof typeof PLANS]?.monthlyCentsExclTax ?? 0)}/mois · à signer`
+                      : venue.plan
+                        ? `${formatEuros(PLANS[venue.plan as keyof typeof PLANS]?.monthlyCentsExclTax ?? 0)}${
+                            isOneShot(venue.plan) ? ' la soirée' : '/mois'
+                          }`
+                        : undefined
               }
             />
             <Tile label="CA généré · 30 j" value={formatEuros(generatedCents)} sub={`${servedCount} bons servis`} />
@@ -371,7 +380,12 @@ export default async function CrmVenuePage({
               page de preuve comprise — pas une regeneration d'aujourd'hui. */}
           {(signatures ?? []).length > 0 && (
             <div className="w-full space-y-2 border-t hairline pt-4">
-              {(signatures ?? []).map((sig: any) => (
+              {/* Seul le contrat du moment est a l'ecran. Les precedents
+                  portaient sur une autre offre : les empiler ici fait croire
+                  a plusieurs contrats en vigueur. Ils restent a un clic, avec
+                  leur PDF signe, et le journal garde la date de chaque
+                  remplacement. */}
+              {(signatures ?? []).slice(0, 1).map((sig: any) => (
                 <div
                   key={sig.id}
                   className="flex flex-wrap items-center justify-between gap-3 text-sm"
@@ -401,6 +415,36 @@ export default async function CrmVenuePage({
                   </a>
                 </div>
               ))}
+
+              {(signatures ?? []).length > 1 && (
+                <details className="pt-1">
+                  <summary className="cursor-pointer text-xs text-bone-faint hover:text-bone-dim">
+                    Contrats précédents ({(signatures ?? []).length - 1}) — archivés
+                  </summary>
+                  <div className="mt-2 space-y-2 border-l hairline pl-4">
+                    {(signatures ?? []).slice(1).map((sig: any) => (
+                      <div
+                        key={sig.id}
+                        className="flex flex-wrap items-center justify-between gap-3 text-xs text-bone-faint"
+                      >
+                        <p>
+                          {sig.signe_le
+                            ? `Signé par ${sig.signe_par} le ${new Date(sig.signe_le).toLocaleDateString('fr-FR')}`
+                            : `Envoyé à ${sig.destinataire_email} le ${new Date(sig.envoye_le).toLocaleDateString('fr-FR')} — resté sans signature`}
+                        </p>
+                        <a
+                          href={`/api/admin/contrat/signe?id=${sig.id}`}
+                          target="_blank"
+                          rel="noopener"
+                          className="underline hover:text-brass"
+                        >
+                          {sig.signe_le ? 'PDF signé' : 'PDF envoyé'}
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
             </div>
           )}
         </section>
@@ -656,6 +700,9 @@ export default async function CrmVenuePage({
                 trialEndsAt={venue.trial_ends_at ?? null}
                 currentPeriodEnd={venue.current_period_end ?? null}
                 checkoutSentAt={venue.checkout_sent_at ?? null}
+                /* La soiree bascule au passe des que la fiche vise un
+                   abonnement : c'est la que le lieu change de nature. */
+                soireeArchivee={soireeArchivee}
               />
             </div>
             )}
