@@ -31,6 +31,9 @@ const PLANS = [
   // La soirée se paie une fois : pas de `recurring`, donc un prix « one-off »
   // côté Stripe. C'est ce qui fait passer le checkout en mode paiement.
   { key: 'soiree',    nom: 'Lucky — Soirée',    montant: 24900, supports: 10, env: 'STRIPE_PRICE_SOIREE', unique: true },
+  // Presta de service, pas une formule : elle s'ajoute en ligne unique a la
+  // premiere facture d'un abonnement. Prix one-off, comme la soiree.
+  { key: 'comm',      nom: 'Lucky — Pack soirée communication', montant: 49000, env: 'STRIPE_PRICE_COMM', unique: true, presta: true },
 ];
 
 // Remise à vie : le coupon reste appliqué tant que l'abonnement vit.
@@ -104,10 +107,15 @@ for (const plan of PLANS) {
   if (!produit) {
     produit = await api('POST', '/products', {
       name: plan.nom,
-      description: plan.unique
-        ? `Lucky actif pour une soirée — paiement unique, ${plan.supports} supports QR inclus`
-        : `Abonnement mensuel Lucky — ${plan.supports} supports QR inclus`,
-      metadata: { lucky_plan: plan.key, supports: String(plan.supports) },
+      description: plan.presta
+        ? 'Communication autour d\'une soirée Lucky — stories de teasing, couverture du soir, reel de récap et post feed'
+        : plan.unique
+          ? `Lucky actif pour une soirée — paiement unique, ${plan.supports} supports QR inclus`
+          : `Abonnement mensuel Lucky — ${plan.supports} supports QR inclus`,
+      metadata: {
+        lucky_plan: plan.key,
+        ...(plan.supports ? { supports: String(plan.supports) } : {}),
+      },
     });
   }
 
@@ -133,7 +141,7 @@ for (const plan of PLANS) {
   }
 
   console.log(
-    `  ${plan.key.padEnd(10)} ${tarif.id.padEnd(32)} ${(plan.montant / 100).toFixed(2).padStart(7)} € HT${plan.unique ? ' la soirée' : '/mois'}  ${existait ? '(existant)' : '(créé)'}`
+    `  ${plan.key.padEnd(10)} ${tarif.id.padEnd(32)} ${(plan.montant / 100).toFixed(2).padStart(7)} € HT${plan.presta ? ' la presta' : plan.unique ? ' la soirée' : '/mois'}  ${existait ? '(existant)' : '(créé)'}`
   );
   envs.push(`${plan.env}=${tarif.id}`);
 }
