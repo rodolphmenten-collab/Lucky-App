@@ -138,7 +138,11 @@ export default async function ContratPage({ params }: { params: { id: string } }
                     <>
                       <Ligne
                         libelle="Prestation complémentaire"
-                        valeur={`${k.prestaComm.label} — ${k.prestaComm.montantHT} HT, facturée une fois`}
+                        valeur={
+                          k.prestaComm.remise > 0
+                            ? `${k.prestaComm.label} — ${k.prestaComm.montantHT} HT (remise de ${k.prestaComm.remise} % sur ${k.prestaComm.plein}), facturée une fois`
+                            : `${k.prestaComm.label} — ${k.prestaComm.montantHT} HT, facturée une fois`
+                        }
                       />
                     </>
                   )}
@@ -203,8 +207,11 @@ export default async function ContratPage({ params }: { params: { id: string } }
                 <>
                   <p className="mt-4">
                     Le Lieu retient en outre la prestation «&nbsp;{k.prestaComm.label}&nbsp;», facturée{' '}
-                    {k.prestaComm.montantHT} HT ({k.prestaComm.ttc} TTC) en une seule fois, avec la
-                    première mensualité. Elle comprend :
+                    {k.prestaComm.montantHT} HT ({k.prestaComm.ttc} TTC)
+                    {k.prestaComm.remise > 0
+                      ? `, après remise commerciale de ${k.prestaComm.remise} % sur le prix de ${k.prestaComm.plein} HT,`
+                      : ''}{' '}
+                    en une seule fois, avec la première mensualité. Elle comprend :
                   </p>
                   <ul className="mt-2 list-disc space-y-1 pl-5">
                     {k.prestaComm.livrables.map((l) => (
