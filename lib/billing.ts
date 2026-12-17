@@ -10,6 +10,9 @@ import {
   prestaCommProductId,
   commCentsAfterDiscount,
   formatCentsExclTax,
+  monthlyCentsAfterDiscount,
+  PLANS,
+  COMMITMENTS,
   PRESTA_COMM,
   TRIAL_DAYS,
   DEFAULT_COMMITMENT,
@@ -246,26 +249,53 @@ export async function createVenueCheckoutSession(
   // 134,10 € et se fait prelever 149 € : l'ecart ne se voit qu'a la premiere
   // facture, c'est-a-dire trente jours trop tard. Même principe pour une
   // soirée négociée.
+  //
+  // Deux facons de porter la remise d'engagement, et le choix depend de la
+  // presence de la presta.
+  //
+  // Sans presta : un coupon de session. C'est le plus lisible sur la facture,
+  // ou la remise apparait en ligne distincte.
+  //
+  // Avec presta : surtout pas. Un coupon de session s'applique a toute la
+  // premiere facture, donc il rabotait aussi le pack communication — un lieu
+  // engage 6 mois voyait son pack a 441 EUR sans l'avoir negocie, alors que le
+  // contrat disait 490 ou son prix remise a lui. On construit alors la ligne
+  // d'abonnement au montant deja remise, avec le calcul ecrit dans sa
+  // description : chaque ligne porte sa propre remise, et le total est juste.
+  //
+  // (`subscription_data.discounts`, qui aurait tout resolu, est refuse par la
+  // version d'API de ce compte : « Received unknown parameter ».)
   const couponId = soiree
     ? await couponSoiree(stripe, remiseSoireePct)
     : couponIdForCommitment(commitmentMonths);
-  if (couponId) {
-    if (soiree) {
-      params.discounts = [{ coupon: couponId }];
-    } else {
-      // Porte par l'abonnement, et non par la session. Au niveau de la session,
-      // Stripe applique la remise a toute la premiere facture : la remise
-      // d'engagement rabotait donc aussi la presta communication, qui a sa
-      // propre remise. Un lieu a 6 mois voyait son pack passer de 490 a 441
-      // sans l'avoir negocie, et le contrat disait autre chose.
-      //
-      // `discounts` sur subscription_data existe dans l'API mais pas encore
-      // dans les types de ce SDK : d'ou le cast, volontaire et localise.
-      params.subscription_data = {
-        ...(params.subscription_data ?? {}),
-        discounts: [{ coupon: couponId }],
-      } as Stripe.Checkout.SessionCreateParams.SubscriptionData;
-    }
+
+  if (soiree) {
+    if (couponId) params.discounts = [{ coupon: couponId }];
+  } else if (!prestaComm) {
+    if (couponId) params.discounts = [{ coupon: couponId }];
+  } else {
+    const pctEngagement = COMMITMENTS[commitmentMonths].discountPercent;
+    const mensuelNet = monthlyCentsAfterDiscount(plan, commitmentMonths);
+    const plein = PLANS[plan].monthlyCentsExclTax;
+    params.line_items = [
+      {
+        quantity: 1,
+        price_data: {
+          currency: 'eur',
+          unit_amount: mensuelNet,
+          recurring: { interval: 'month' },
+          tax_behavior: 'exclusive',
+          product_data: {
+            name: `Lucky — ${PLANS[plan].label}`,
+            description: pctEngagement
+              ? `${formatCentsExclTax(plein)} HT − remise d'engagement ${COMMITMENTS[commitmentMonths].label} de ` +
+                `${pctEngagement} % = ${formatCentsExclTax(mensuelNet)} HT par mois`
+              : `${formatCentsExclTax(mensuelNet)} HT par mois · engagement ${COMMITMENTS[commitmentMonths].label}`,
+          },
+        },
+      },
+      ...(params.line_items ?? []).slice(1),
+    ];
   }
 
   // tax_id_collection exige que Stripe puisse completer le client existant, et
