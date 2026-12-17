@@ -214,7 +214,10 @@ export function BillingPanel({
           </p>
         )}
         {checkoutSentAt && !trialEndsAt && (
-          <p>Dernier lien généré le {new Date(checkoutSentAt).toLocaleDateString('fr-FR')}</p>
+          <p>
+            Dernier lien généré le {new Date(checkoutSentAt).toLocaleDateString('fr-FR')} — un lien
+            déjà créé garde son contenu, il faut en générer un nouveau après toute modification.
+          </p>
         )}
         {soireeArchivee && soireePaidAt && (
           <p>
@@ -321,12 +324,18 @@ export function BillingPanel({
              Cette phrase doit dire ce que fera vraiment Stripe, sinon elle
              promet a l'oral l'inverse de ce que signe le lieu. */
           <>Pas de période d’essai : le lieu a déjà eu sa soirée offerte, la première mensualité est
-        prélevée à la signature. Prix hors taxes, TVA ajoutée sur la facture. La remise est portée par
-        un coupon Stripe ; l’engagement lui-même tient par le contrat, pas par Stripe.</>
+        prélevée à la signature. Prix hors taxes, TVA ajoutée sur la facture.{' '}
+        {prestaComm
+          ? 'Chaque ligne porte sa propre remise, écrite en clair sur la page de paiement — pas de coupon, qui raboterait les deux.'
+          : 'La remise est portée par un coupon Stripe.'}{' '}
+        L’engagement lui-même tient par le contrat, pas par Stripe.</>
         ) : (
           <>30 jours d’essai : la carte est enregistrée à la signature, le premier prélèvement intervient
-        à J+30. Prix hors taxes, TVA ajoutée sur la facture. La remise est portée par un coupon
-        Stripe ; l’engagement lui-même tient par le contrat, pas par Stripe.</>
+        à J+30. Prix hors taxes, TVA ajoutée sur la facture.{' '}
+        {prestaComm
+          ? 'Chaque ligne porte sa propre remise, écrite en clair sur la page de paiement — pas de coupon, qui raboterait les deux.'
+          : 'La remise est portée par un coupon Stripe.'}{' '}
+        L’engagement lui-même tient par le contrat, pas par Stripe.</>
         )}
       </p>
 
