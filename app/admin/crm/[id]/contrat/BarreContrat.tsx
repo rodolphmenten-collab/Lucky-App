@@ -13,8 +13,12 @@ import Link from 'next/link';
  * Tant que le Lieu n'a pas signé, on peut renvoyer : une coquille dans une
  * raison sociale ou une adresse se corrige, et le contrat doit repartir. Le
  * renvoi annule le lien précédent — il n'existe jamais deux liens valides
- * pour le même contrat. Le bouton se ferme à la signature, pour ne pas
- * remplacer par inadvertance un document déjà signé.
+ * pour le même contrat.
+ *
+ * Un contrat déjà signé ne ferme plus le bouton. Il portait sur l'offre d'hier
+ * — une soirée, une autre formule — et le lieu qui passe à l'abonnement a
+ * besoin d'un nouveau document. La confirmation dit alors explicitement que
+ * le précédent sera archivé, et son PDF signé reste dans la fiche.
  */
 export function BarreContrat({
   crmId,
@@ -38,12 +42,16 @@ export function BarreContrat({
 
   const complet = manquants.length === 0 && manquantsLucky.length === 0;
   const dejaParti = etat === 'parti';
-  const peutEnvoyer = complet && !!emailContact && !signeLe && etat !== 'envoi';
+  const peutEnvoyer = complet && !!emailContact && etat !== 'envoi';
 
   async function envoyer() {
-    const question = dejaParti
-      ? `Renvoyer le contrat à ${emailContact} ?\n\nLe lien envoyé précédemment cessera de fonctionner.`
-      : `Envoyer le contrat à ${emailContact} pour signature ?`;
+    const question = signeLe
+      ? `Envoyer ce nouveau contrat à ${emailContact} pour signature ?\n\n` +
+        `Le contrat signé le ${new Date(signeLe).toLocaleDateString('fr-FR')} sera archivé : ` +
+        `son PDF signé reste consultable dans la fiche, et le remplacement est inscrit au journal.`
+      : dejaParti
+        ? `Renvoyer le contrat à ${emailContact} ?\n\nLe lien envoyé précédemment cessera de fonctionner.`
+        : `Envoyer le contrat à ${emailContact} pour signature ?`;
     if (!confirm(question)) return;
     setEtat('envoi');
     setErreur(null);
@@ -76,13 +84,13 @@ export function BarreContrat({
           <button
             onClick={envoyer}
             disabled={!peutEnvoyer}
-            title={raisonBlocage(complet, emailContact, etat)}
+            title={raisonBlocage(complet, emailContact)}
             className="min-h-[44px] rounded-full bg-brass px-5 text-sm font-medium text-ink hover:bg-brass-bright disabled:cursor-not-allowed disabled:bg-brass/25 disabled:text-bone-faint"
           >
-            {signeLe
-              ? 'Contrat signé'
-              : etat === 'envoi'
-                ? 'Envoi…'
+            {etat === 'envoi'
+              ? 'Envoi…'
+              : signeLe
+                ? 'Envoyer ce nouveau contrat'
                 : dejaParti
                   ? 'Renvoyer pour signature'
                   : 'Envoyer pour signature'}
@@ -157,10 +165,9 @@ export function BarreContrat({
   );
 }
 
-function raisonBlocage(complet: boolean, email: string | null, etat: string): string | undefined {
+function raisonBlocage(complet: boolean, email: string | null): string | undefined {
   if (!complet) return 'Des champs obligatoires sont vides.';
   if (!email) return "Pas d'adresse e-mail de contact sur la fiche.";
-  if (etat === 'parti') return 'Déjà envoyé.';
   return undefined;
 }
 
