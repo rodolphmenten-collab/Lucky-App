@@ -186,7 +186,9 @@ export async function construireContratPdf(
           ? ([
               [
                 'Prestation complémentaire',
-                `${k.prestaComm.label} — ${k.prestaComm.montantHT} HT, facturée une fois`,
+                k.prestaComm.remise > 0
+                  ? `${k.prestaComm.label} — ${k.prestaComm.montantHT} HT (remise de ${k.prestaComm.remise} % sur ${k.prestaComm.plein}), facturée une fois`
+                  : `${k.prestaComm.label} — ${k.prestaComm.montantHT} HT, facturée une fois`,
               ],
             ] as [string, string][])
           : ([] as [string, string][])),
@@ -267,7 +269,11 @@ export async function construireContratPdf(
       espace(10);
       ecrire(
         `Le Lieu retient en outre la prestation « ${k.prestaComm.label} », facturée ` +
-        `${k.prestaComm.montantHT} HT (${k.prestaComm.ttc} TTC) en une seule fois, avec la première ` +
+        `${k.prestaComm.montantHT} HT (${k.prestaComm.ttc} TTC)` +
+        (k.prestaComm.remise > 0
+          ? `, après remise commerciale de ${k.prestaComm.remise} % sur le prix de ${k.prestaComm.plein} HT,`
+          : '') +
+        ` en une seule fois, avec la première ` +
         `mensualité. Elle comprend : ${k.prestaComm.livrables.join(' ; ')}.`
       );
       espace(10);

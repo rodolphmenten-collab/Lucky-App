@@ -110,6 +110,34 @@ export function prestaCommPriceId(): string | null {
   return process.env[PRESTA_COMM.priceIdEnv] ?? null;
 }
 
+/**
+ * Le produit Stripe de la presta, necessaire pour une remise.
+ *
+ * Une remise sur la presta ne peut pas passer par un coupon : en mode
+ * abonnement, un coupon s'applique a toute la session, donc il raboterait
+ * aussi la mensualite. La ligne remisee est donc un prix construit a la
+ * volee sur ce produit — la facture garde le bon libelle, et l'abonnement
+ * n'est pas touche.
+ */
+export function prestaCommProductId(): string | null {
+  return process.env.STRIPE_PRODUCT_COMM ?? null;
+}
+
+/** Les remises consenties sur la presta. Liste fermee, comme pour la soiree. */
+export const REMISES_COMM = [0, 10, 15, 20, 25, 30, 50] as const;
+export type RemiseComm = (typeof REMISES_COMM)[number];
+
+export function isRemiseComm(value: unknown): value is RemiseComm {
+  return typeof value === 'number' && (REMISES_COMM as readonly number[]).includes(value);
+}
+
+/** Montant HT de la presta apres remise, en centimes. */
+export function commCentsAfterDiscount(pct: number | null | undefined): number {
+  const base = PRESTA_COMM.centsExclTax;
+  if (!pct) return base;
+  return Math.round((base * (100 - Math.max(0, Math.min(50, pct)))) / 100);
+}
+
 // ---------------------------------------------------------------------------
 // Durées d'engagement
 //

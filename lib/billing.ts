@@ -7,6 +7,8 @@ import {
   couponIdForRemiseSoiree,
   automaticTaxEnabled,
   prestaCommPriceId,
+  prestaCommProductId,
+  commCentsAfterDiscount,
   PRESTA_COMM,
   TRIAL_DAYS,
   DEFAULT_COMMITMENT,
@@ -24,6 +26,8 @@ export interface VenueBillingRow {
   soiree_paid_at?: string | null;
   /** Presta communication retenue : facturée en ligne unique sur la 1re facture. */
   presta_comm?: boolean | null;
+  /** Remise consentie sur la presta, en pourcentage. */
+  presta_comm_remise_pct?: number | null;
 }
 
 /**
@@ -167,14 +171,43 @@ export async function createVenueCheckoutSession(
   // presta en silence : on refuse plutot que d'encaisser l'abonnement seul en
   // laissant croire que la presta est payee.
   const prestaComm = !soiree && Boolean(venue.presta_comm);
+  const remiseComm = prestaComm
+    ? Math.max(0, Math.min(50, Number(venue.presta_comm_remise_pct ?? 0) || 0))
+    : 0;
+
   if (prestaComm) {
-    const prixComm = prestaCommPriceId();
-    if (!prixComm) {
-      return {
-        error: `Price Stripe manquant pour la presta communication (${PRESTA_COMM.priceIdEnv}) — voir scripts/stripe-setup.mjs.`,
-      };
+    if (remiseComm > 0) {
+      // Remise : un prix construit a la volee sur le produit de la presta.
+      // Passer par un coupon raboterait aussi la mensualite, puisqu'en mode
+      // abonnement le coupon s'applique a toute la session.
+      const produitComm = prestaCommProductId();
+      if (!produitComm) {
+        return {
+          error:
+            'STRIPE_PRODUCT_COMM manquante : sans l’identifiant du produit, une presta remisée ne peut pas être facturée sous son vrai libellé.',
+        };
+      }
+      params.line_items = [
+        ...(params.line_items ?? []),
+        {
+          quantity: 1,
+          price_data: {
+            currency: 'eur',
+            product: produitComm,
+            unit_amount: commCentsAfterDiscount(remiseComm),
+            tax_behavior: 'exclusive',
+          },
+        },
+      ];
+    } else {
+      const prixComm = prestaCommPriceId();
+      if (!prixComm) {
+        return {
+          error: `Price Stripe manquant pour la presta communication (${PRESTA_COMM.priceIdEnv}) — voir scripts/stripe-setup.mjs.`,
+        };
+      }
+      params.line_items = [...(params.line_items ?? []), { price: prixComm, quantity: 1 }];
     }
-    params.line_items = [...(params.line_items ?? []), { price: prixComm, quantity: 1 }];
   }
 
   if (soiree) {
@@ -200,6 +233,7 @@ export async function createVenueCheckoutSession(
         plan,
         commitment_months: String(commitmentMonths),
         presta_comm: prestaComm ? 'oui' : 'non',
+        presta_comm_remise_pct: String(remiseComm),
       },
     };
   }

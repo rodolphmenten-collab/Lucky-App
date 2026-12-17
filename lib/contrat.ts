@@ -7,6 +7,7 @@ import {
   TAUX_TVA,
   centsTva,
   PRESTA_COMM,
+  commCentsAfterDiscount,
   type PlanKey,
   type CommitmentMonths,
 } from '@/lib/stripe';
@@ -134,6 +135,10 @@ export interface Contrat {
     montantHT: string;
     tva: string;
     ttc: string;
+    /** Remise consentie, en pourcentage. 0 quand il n'y en a pas. */
+    remise: number;
+    /** Le prix public, pour pouvoir afficher la remise en clair. */
+    plein: string;
   } | null;
   dates: { debutEssai: string; premierPrelevement: string; fait: string };
   manquants: string[];
@@ -280,16 +285,22 @@ export function preparerContrat(c: any, debutEssai = new Date()): Contrat {
       personnalises: !!c.supports_custom,
       supplement: null,
     },
-    prestaComm:
-      !soiree && c.presta_comm
-        ? {
-            label: PRESTA_COMM.label,
-            livrables: PRESTA_COMM.livrables,
-            montantHT: formatCentsExclTax(PRESTA_COMM.centsExclTax),
-            tva: formatCentsExclTax(centsTva(PRESTA_COMM.centsExclTax)),
-            ttc: formatCentsExclTax(PRESTA_COMM.centsExclTax + centsTva(PRESTA_COMM.centsExclTax)),
-          }
-        : null,
+    prestaComm: (() => {
+      if (soiree || !c.presta_comm) return null;
+      // La remise est portee par la ligne de facture, pas par un coupon : le
+      // contrat et le lien de paiement disent donc le meme montant.
+      const pct = Math.max(0, Math.min(50, Number(c.presta_comm_remise_pct ?? 0) || 0));
+      const net = commCentsAfterDiscount(pct);
+      return {
+        label: PRESTA_COMM.label,
+        livrables: PRESTA_COMM.livrables,
+        montantHT: formatCentsExclTax(net),
+        tva: formatCentsExclTax(centsTva(net)),
+        ttc: formatCentsExclTax(net + centsTva(net)),
+        remise: pct,
+        plein: formatCentsExclTax(PRESTA_COMM.centsExclTax),
+      };
+    })(),
     dates: {
       debutEssai: jour(debutEssai),
       premierPrelevement: jour(prelevement),
