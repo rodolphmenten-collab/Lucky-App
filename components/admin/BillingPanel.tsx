@@ -11,6 +11,7 @@ import {
   REMISES_SOIREE,
   formatCentsExclTax,
   PRESTA_COMM,
+  commCentsAfterDiscount,
   type PlanKey,
   type CommitmentMonths,
 } from '@/lib/stripe';
@@ -52,6 +53,7 @@ export function BillingPanel({
   soireeRemisePct,
   soireeArchivee,
   prestaComm,
+  prestaCommRemise,
 }: {
   venueId: string;
   currentPlan: string;
@@ -73,6 +75,8 @@ export function BillingPanel({
   soireeArchivee?: boolean;
   /** Presta communication retenue : 490 € HT ajoutés au même lien. */
   prestaComm?: boolean;
+  /** Remise consentie sur la presta, en pourcentage. */
+  prestaCommRemise?: number;
 }) {
   const [plan, setPlan] = useState(currentPlan);
   const [remiseSoiree, setRemiseSoiree] = useState<number>(soireeRemisePct ?? 0);
@@ -286,8 +290,10 @@ export function BillingPanel({
         )}
         {!soiree && prestaComm && (
           <p className="mt-2 border-t border-brass/20 pt-2 text-[11px] text-bone-dim">
-            + {formatCentsExclTax(PRESTA_COMM.centsExclTax)} HT une seule fois —{' '}
-            {PRESTA_COMM.label}, sur la même facture et le même lien.
+            + {formatCentsExclTax(commCentsAfterDiscount(prestaCommRemise ?? 0))} HT une seule fois —{' '}
+            {PRESTA_COMM.label}
+            {(prestaCommRemise ?? 0) > 0 ? `, remise de ${prestaCommRemise} %` : ''}, sur la même
+            facture et le même lien.
           </p>
         )}
         {!soiree && COMMITMENTS[commitment].discountPercent > 0 && (

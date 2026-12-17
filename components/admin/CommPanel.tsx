@@ -1,4 +1,11 @@
-import { PRESTA_COMM, formatCentsExclTax, TAUX_TVA, centsTva } from '@/lib/stripe';
+import {
+  PRESTA_COMM,
+  REMISES_COMM,
+  commCentsAfterDiscount,
+  formatCentsExclTax,
+  TAUX_TVA,
+  centsTva,
+} from '@/lib/stripe';
 import { basculerPrestaComm } from '@/app/admin/actions';
 
 /**
@@ -16,15 +23,18 @@ import { basculerPrestaComm } from '@/app/admin/actions';
 export function CommPanel({
   crmId,
   actif,
+  remise,
   eligible,
   raisonInéligible,
 }: {
   crmId: string;
   actif: boolean;
+  remise: number;
   eligible: boolean;
   raisonInéligible: string | null;
 }) {
-  const ht = PRESTA_COMM.centsExclTax;
+  const plein = PRESTA_COMM.centsExclTax;
+  const ht = commCentsAfterDiscount(actif ? remise : 0);
   const ttc = ht + centsTva(ht);
 
   return (
@@ -48,6 +58,12 @@ export function CommPanel({
         <p className="mt-3 text-2xl text-bone">
           {formatCentsExclTax(ht)} <span className="text-sm text-bone-faint">HT, une seule fois</span>
         </p>
+        {actif && remise > 0 && (
+          <p className="mt-1 text-xs text-bone-dim">
+            au lieu de <span className="line-through">{formatCentsExclTax(plein)}</span> ·{' '}
+            <span className="text-brass">−{remise} %</span>
+          </p>
+        )}
         <p className="mt-1 text-xs text-bone-faint">
           {formatCentsExclTax(ttc)} TTC · TVA {TAUX_TVA} % · facturée avec la première mensualité
         </p>
@@ -62,20 +78,50 @@ export function CommPanel({
         </ul>
 
         {eligible ? (
-          <form action={basculerPrestaComm} className="mt-6">
-            <input type="hidden" name="crmId" value={crmId} />
-            <input type="hidden" name="active" value={actif ? '0' : '1'} />
-            <button
-              type="submit"
-              className={`min-h-[48px] rounded-full px-6 text-sm font-medium ${
-                actif
-                  ? 'border hairline text-bone-dim hover:border-brass hover:text-brass'
-                  : 'bg-brass text-ink hover:bg-brass-bright'
-              }`}
-            >
-              {actif ? 'Retirer la presta' : 'Ajouter la presta au contrat'}
-            </button>
-          </form>
+          <div className="mt-6 space-y-3">
+            {/* La remise se choisit dans une liste fermée : chaque valeur part
+                telle quelle au contrat et à la ligne de facture, donc les deux
+                ne peuvent pas diverger. */}
+            <form action={basculerPrestaComm} className="flex flex-wrap items-end gap-3">
+              <input type="hidden" name="crmId" value={crmId} />
+              <input type="hidden" name="active" value="1" />
+              <label className="block">
+                <span className="text-xs text-bone-faint">Remise commerciale</span>
+                <select
+                  name="remise"
+                  defaultValue={String(actif ? remise : 0)}
+                  className="mt-1 min-h-[48px] rounded-full border hairline bg-ink-900 px-5 text-sm text-bone"
+                >
+                  {REMISES_COMM.map((pct) => (
+                    <option key={pct} value={pct}>
+                      {pct
+                        ? `−${pct} % — ${formatCentsExclTax(commCentsAfterDiscount(pct))} HT`
+                        : `Plein tarif — ${formatCentsExclTax(PRESTA_COMM.centsExclTax)} HT`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="submit"
+                className="min-h-[48px] rounded-full bg-brass px-6 text-sm font-medium text-ink hover:bg-brass-bright"
+              >
+                {actif ? 'Enregistrer' : 'Ajouter la presta au contrat'}
+              </button>
+            </form>
+
+            {actif && (
+              <form action={basculerPrestaComm}>
+                <input type="hidden" name="crmId" value={crmId} />
+                <input type="hidden" name="active" value="0" />
+                <button
+                  type="submit"
+                  className="min-h-[44px] rounded-full border hairline px-5 text-xs text-bone-dim hover:border-brass hover:text-brass"
+                >
+                  Retirer la presta
+                </button>
+              </form>
+            )}
+          </div>
         ) : (
           <p className="mt-6 rounded-xl border border-brass/30 bg-brass/5 p-4 text-sm leading-relaxed text-bone-dim">
             {raisonInéligible}
@@ -92,7 +138,9 @@ export function CommPanel({
           </li>
           <li>
             Le lien de paiement passe les {formatCentsExclTax(ht)} HT en ligne unique sur la première
-            facture : le lieu ne reçoit qu&rsquo;un seul lien et ne paie qu&rsquo;une fois.
+            facture : le lieu ne reçoit qu&rsquo;un seul lien et ne paie qu&rsquo;une fois. La remise
+            est portée par la ligne elle-même, jamais par un coupon — sinon elle raboterait aussi la
+            mensualité.
           </li>
           <li>La décision est inscrite au journal du suivi commercial, avec sa date.</li>
         </ul>
