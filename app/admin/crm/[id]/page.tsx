@@ -257,7 +257,9 @@ export default async function CrmVenuePage({
                     : 'Payée'
                   : !abonneEnCours && !soireeArchivee && c.soiree_offerte
                     ? 'Offerte'
-                    : subscriptionStatusLabel(venue.subscription_status)
+                    : !abonneEnCours && soireeArchivee
+                      ? 'À signer'
+                      : subscriptionStatusLabel(venue.subscription_status)
               }
               sub={
                 !abonneEnCours && !soireeArchivee && venue.soiree_paid_at
@@ -267,7 +269,7 @@ export default async function CrmVenuePage({
                   : venue.subscription_status === 'trialing' && trialDays !== null
                     ? `Fin d'essai dans ${Math.max(0, trialDays)} j`
                     : soireeArchivee && c.expected_plan
-                      ? `${formatEuros(PLANS[c.expected_plan as keyof typeof PLANS]?.monthlyCentsExclTax ?? 0)}/mois · à signer`
+                      ? `${formatEuros(PLANS[c.expected_plan as keyof typeof PLANS]?.monthlyCentsExclTax ?? 0)}/mois`
                       : venue.plan
                         ? `${formatEuros(PLANS[venue.plan as keyof typeof PLANS]?.monthlyCentsExclTax ?? 0)}${
                             isOneShot(venue.plan) ? ' la soirée' : '/mois'
