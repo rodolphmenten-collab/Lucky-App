@@ -881,6 +881,55 @@ export async function marquerSoireeHonoree(formData: FormData) {
   refresh(id);
 }
 
+/**
+ * Presta communication : retenue ou retiree pour ce lieu.
+ *
+ * Un seul interrupteur, et il porte trois consequences d'un coup : la ligne
+ * apparait au contrat, les 490 euros s'ajoutent au lien de paiement, et le
+ * journal garde la date de la decision. C'etait la demande — une case a
+ * cocher, et le reste suit.
+ *
+ * Le drapeau vit sur les deux tables : la fiche porte l'intention
+ * commerciale, qui part au contrat ; le lieu porte ce qui sera facture, que
+ * lit la generation du lien de paiement.
+ */
+export async function basculerPrestaComm(formData: FormData) {
+  const user = await requireAdmin();
+  if (!user) return;
+
+  const id = formData.get('crmId') as string;
+  if (!id) return;
+  const active = formData.get('active') === '1';
+
+  const service = createServiceClient();
+  const { data: fiche } = await service
+    .from('crm_venues')
+    .select('venue_id, presta_comm')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (!fiche || Boolean(fiche.presta_comm) === active) {
+    refresh(id);
+    return;
+  }
+
+  await service.from('crm_venues').update({ presta_comm: active }).eq('id', id);
+  if (fiche.venue_id) {
+    await service.from('venues').update({ presta_comm: active }).eq('id', fiche.venue_id);
+  }
+
+  await service.from('crm_notes').insert({
+    crm_venue_id: id,
+    author_email: user.email,
+    kind: 'contrat',
+    body: active
+      ? 'Presta communication retenue — 490 € HT ajoutés au contrat et au lien de paiement.'
+      : 'Presta communication retirée — le contrat et le lien de paiement repassent sans elle.',
+  });
+
+  refresh(id);
+}
+
 export async function basculerSoireeOfferte(formData: FormData) {
   const user = await requireAdmin();
   if (!user) return;
