@@ -270,6 +270,13 @@ export function BillingPanel({
             le paiement ; il faudra l’éteindre à la main après la soirée, depuis sa fiche
             établissement. Prix hors taxes, TVA ajoutée sur la facture.
           </>
+        ) : soireePaidAt ? (
+          /* Le lieu a deja eu sa soiree offerte : pas de trente jours en plus.
+             Cette phrase doit dire ce que fera vraiment Stripe, sinon elle
+             promet a l'oral l'inverse de ce que signe le lieu. */
+          <>Pas de période d’essai : le lieu a déjà eu sa soirée offerte, la première mensualité est
+        prélevée à la signature. Prix hors taxes, TVA ajoutée sur la facture. La remise est portée par
+        un coupon Stripe ; l’engagement lui-même tient par le contrat, pas par Stripe.</>
         ) : (
           <>30 jours d’essai : la carte est enregistrée à la signature, le premier prélèvement intervient
         à J+30. Prix hors taxes, TVA ajoutée sur la facture. La remise est portée par un coupon
