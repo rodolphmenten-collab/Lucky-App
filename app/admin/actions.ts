@@ -15,6 +15,7 @@ import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { isPlatformAdminEmail } from '@/lib/admin';
 import { isStage, stageLabel } from '@/lib/crm';
 import { sendEmail, emailShell } from '@/lib/email';
+import { isRemiseComm, commCentsAfterDiscount, formatCentsExclTax } from '@/lib/stripe';
 
 async function requireAdmin() {
   const supabase = createClient();
@@ -901,30 +902,47 @@ export async function basculerPrestaComm(formData: FormData) {
   if (!id) return;
   const active = formData.get('active') === '1';
 
+  // Remise dans une liste fermee : une valeur saisie a la main finirait par ne
+  // plus correspondre a ce que Stripe facture, et c'est le lieu qui
+  // decouvrirait l'ecart sur sa facture.
+  const remiseBrute = parseInt((formData.get('remise') as string) || '0', 10);
+  const remise = active && isRemiseComm(remiseBrute) ? remiseBrute : 0;
+
   const service = createServiceClient();
   const { data: fiche } = await service
     .from('crm_venues')
-    .select('venue_id, presta_comm')
+    .select('venue_id, presta_comm, presta_comm_remise_pct')
     .eq('id', id)
     .maybeSingle();
 
-  if (!fiche || Boolean(fiche.presta_comm) === active) {
+  if (!fiche) {
     refresh(id);
     return;
   }
 
-  await service.from('crm_venues').update({ presta_comm: active }).eq('id', id);
-  if (fiche.venue_id) {
-    await service.from('venues').update({ presta_comm: active }).eq('id', fiche.venue_id);
+  const avant = Boolean(fiche.presta_comm);
+  const remiseAvant = Number(fiche.presta_comm_remise_pct ?? 0);
+  if (avant === active && remiseAvant === remise) {
+    refresh(id);
+    return;
   }
 
+  const patch = { presta_comm: active, presta_comm_remise_pct: remise };
+  await service.from('crm_venues').update(patch).eq('id', id);
+  if (fiche.venue_id) {
+    await service.from('venues').update(patch).eq('id', fiche.venue_id);
+  }
+
+  const montant = formatCentsExclTax(commCentsAfterDiscount(remise));
   await service.from('crm_notes').insert({
     crm_venue_id: id,
     author_email: user.email,
     kind: 'contrat',
-    body: active
-      ? 'Presta communication retenue — 490 € HT ajoutés au contrat et au lien de paiement.'
-      : 'Presta communication retirée — le contrat et le lien de paiement repassent sans elle.',
+    body: !active
+      ? 'Presta communication retirée — le contrat et le lien de paiement repassent sans elle.'
+      : remise > 0
+        ? `Presta communication retenue à ${montant} HT — remise de ${remise} %, ajoutée au contrat et au lien de paiement.`
+        : `Presta communication retenue — ${montant} HT ajoutés au contrat et au lien de paiement.`,
   });
 
   refresh(id);
