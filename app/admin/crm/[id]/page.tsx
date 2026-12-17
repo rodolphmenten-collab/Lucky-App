@@ -19,6 +19,7 @@ import { BillingPanel } from '@/components/admin/BillingPanel';
 import { MenuEditor } from '@/app/dashboard/carte/MenuEditor';
 import { VENUE_TYPES } from '@/lib/venues';
 import { FicheTabs, ongletDepuisUrl } from '@/components/admin/FicheTabs';
+import { BoutonEnvoiContrat } from '@/components/admin/BoutonEnvoiContrat';
 import { CoverPhotoPanel } from '@/components/admin/CoverPhotoPanel';
 import { ShopView } from '@/app/dashboard/shop/ShopView';
 import { getVenueOrders, getAttributionStats, getTodayOrders } from '@/lib/attribution';
@@ -324,11 +325,19 @@ export default async function CrmVenuePage({
               Générer le contrat
             </Link>
 
+            {/* L'envoi vivait seulement au-dessus de l'apercu : on le cherchait. */}
+            <BoutonEnvoiContrat
+              crmId={c.id}
+              emailContact={c.contact_email ?? null}
+              signeLe={c.contract_signed_at ?? null}
+            />
+
             {/* Yousign ne renvoie rien à Lucky aujourd'hui : sans ce bouton,
                 une signature n'existerait nulle part dans le suivi. */}
             {c.contract_signed_at ? (
               <span className="flex min-h-[48px] items-center rounded-full border border-emerald-500/50 bg-emerald-500/10 px-6 text-sm text-emerald-300">
-                Signé le {new Date(c.contract_signed_at).toLocaleDateString('fr-FR')}
+                Contrat en vigueur — signé le{' '}
+                {new Date(c.contract_signed_at).toLocaleDateString('fr-FR')}
               </span>
             ) : (
               <form action={marquerContratSigne}>
