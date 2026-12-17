@@ -134,11 +134,18 @@ export function BillingPanel({
   // joue maintenant.
   const abonne = status === 'active' || status === 'trialing';
   const payee = !abonne && !soireeArchivee && Boolean(soireePaidAt);
+  // Un abonnement vise, pas encore signe. L'etat Stripe affiche sinon le
+  // dernier statut connu — « Resilie », herite d'un essai clos il y a
+  // quinze jours — alors que le lieu est en train de signer. Ce qui est en
+  // cours, c'est la signature.
+  const enPreparation = !abonne && Boolean(soireeArchivee);
   const offerte = payee && (soireeAmountCents ?? 0) === 0;
   const offerteAVenir = !abonne && !payee && !soireeArchivee && Boolean(soireeOfferte);
 
   const statusTone = payee
     ? 'text-emerald-400'
+    : enPreparation
+      ? 'text-brass'
     : offerteAVenir
       ? 'text-brass'
       : status === 'active' || status === 'trialing'
@@ -153,7 +160,9 @@ export function BillingPanel({
       : 'Soirée payée'
     : offerteAVenir
       ? 'Soirée offerte — à honorer'
-      : statusLabel;
+      : enPreparation
+        ? 'Abonnement à signer'
+        : statusLabel;
 
   return (
     <section
@@ -184,11 +193,17 @@ export function BillingPanel({
         {/* Essai et période en cours appartiennent à un abonnement. Sur une
             soirée, ce sont des reliquats qui contredisent ce qui est affiché
             juste au-dessus. */}
-        {!payee && !offerteAVenir && trialEndsAt && (
+        {!payee && !offerteAVenir && !enPreparation && trialEndsAt && (
           <p>Essai jusqu’au {new Date(trialEndsAt).toLocaleDateString('fr-FR')}</p>
         )}
-        {!payee && !offerteAVenir && currentPeriodEnd && (
+        {!payee && !offerteAVenir && !enPreparation && currentPeriodEnd && (
           <p>Période en cours jusqu’au {new Date(currentPeriodEnd).toLocaleDateString('fr-FR')}</p>
+        )}
+        {enPreparation && currentPeriodEnd && (
+          <p>
+            Ancien abonnement clos le {new Date(currentPeriodEnd).toLocaleDateString('fr-FR')} —
+            archivé.
+          </p>
         )}
         {checkoutSentAt && !trialEndsAt && (
           <p>Dernier lien généré le {new Date(checkoutSentAt).toLocaleDateString('fr-FR')}</p>
