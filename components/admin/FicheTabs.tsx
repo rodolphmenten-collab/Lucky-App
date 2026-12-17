@@ -19,11 +19,12 @@ export type OngletFiche =
   | 'informations'
   | 'carte'
   | 'abonnement'
+  | 'communication'
   | 'position'
   | 'qr';
 
 /**
- * Les sept onglets s'affichent pour tous les lieux, prospects compris.
+ * Les huit onglets s'affichent pour tous les lieux, prospects compris.
  *
  * Ils etaient d'abord masques tant que le lieu n'avait pas d'etablissement
  * cree : deux fiches se lisaient donc differemment selon l'etape, et on ne
@@ -38,6 +39,9 @@ const ONGLETS: { cle: OngletFiche; label: string }[] = [
   { cle: 'informations', label: 'Informations & contacts' },
   { cle: 'carte', label: 'Carte & avantages' },
   { cle: 'abonnement', label: 'Abonnement' },
+  // La presta de communication a son onglet : elle se vend a part, se decide
+  // a part, et n'a rien a faire au milieu des montants d'abonnement.
+  { cle: 'communication', label: 'Communication' },
   { cle: 'position', label: 'Position & présence' },
   { cle: 'qr', label: 'QR code' },
 ];
