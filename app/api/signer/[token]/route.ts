@@ -3,6 +3,8 @@ import { createServiceClient } from '@/lib/supabase/server';
 import { ajouterPagePreuve, ipDepuisEntetes, empreinteLisible } from '@/lib/signature';
 import { sendEmail, emailShell } from '@/lib/email';
 import { LUCKY_SIGNATAIRES } from '@/lib/contrat';
+import { createVenueCheckoutSession } from '@/lib/billing';
+import { isOneShot, isCommitmentMonths, DEFAULT_COMMITMENT, isPlanKey } from '@/lib/stripe';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +54,7 @@ export async function POST(request: Request, { params }: { params: { token: stri
 
   const { data: c } = await service
     .from('crm_venues')
-    .select('id, name, contact_email')
+    .select('id, name, contact_email, venue_id, expected_plan, commitment_months')
     .eq('id', s.crm_venue_id)
     .maybeSingle();
   if (!c) return retour({ err: 'lien' });
@@ -130,6 +132,35 @@ export async function POST(request: Request, { params }: { params: { token: stri
 
   const dateCourte = maintenant.toLocaleDateString('fr-FR');
 
+  // Le lien de paiement part avec le contrat signé, dans le même e-mail.
+  //
+  // Il ne pouvait pas partir avec la demande de signature : on aurait réclamé
+  // une carte avant que le gérant ait lu ce qu'il signait, et le lien Stripe
+  // expire en 24 h alors qu'une signature prend parfois trois jours — il
+  // serait arrivé mort. Mais l'envoyer à la main, plus tard, c'est perdre le
+  // seul moment où le lieu est décidé. Il est donc créé ici, à la seconde où
+  // la signature est enregistrée, et le contrat dit lui-même que la première
+  // mensualité est due à la signature.
+  //
+  // Une soirée ne s'abonne pas, et un échec Stripe ne doit pas retenir le
+  // contrat signé : le lien manque, le document part quand même, et le lien
+  // se renvoie depuis la fiche.
+  let lienPaiement: string | null = null;
+  if (c.venue_id && isPlanKey(c.expected_plan) && !isOneShot(c.expected_plan)) {
+    const { data: lieu } = await service
+      .from('venues')
+      .select('id, name, contact_email, contact_name, stripe_customer_id, soiree_paid_at')
+      .eq('id', c.venue_id)
+      .maybeSingle();
+
+    if (lieu) {
+      const mois = isCommitmentMonths(c.commitment_months) ? c.commitment_months : DEFAULT_COMMITMENT;
+      const { url, error } = await createVenueCheckoutSession(service, lieu, c.expected_plan, mois);
+      if (error) console.error('[signer] lien de paiement', error);
+      lienPaiement = url ?? null;
+    }
+  }
+
   const auClient = await sendEmail({
     to: s.destinataire_email,
     subject: `Votre contrat Lucky — ${c.name}`,
@@ -140,9 +171,22 @@ export async function POST(request: Request, { params }: { params: { token: stri
         <strong>${c.name}</strong>, signé le ${dateCourte}. Il porte en dernière page la preuve
         de votre signature — date, heure et empreinte du document. Conservez-le.
       </p>
+      ${
+        lienPaiement
+          ? `<p style="font-size:15px; line-height:1.6; margin:0 0 16px;">
+        Dernière étape : enregistrez votre moyen de paiement pour activer l&rsquo;abonnement.
+        Le lien ci-dessous est valable 24 heures ; passé ce délai, nous vous en renvoyons un.
+      </p>
+      <p style="margin:0 0 24px;">
+        <a href="${lienPaiement}" style="display:inline-block; background:#B08D57; color:#111; text-decoration:none; padding:14px 24px; border-radius:999px; font-weight:600;">Enregistrer le paiement</a>
+      </p>
       <p style="font-size:15px; line-height:1.6; margin:0 0 16px;">
         Nous revenons vers vous pour préparer vos supports et caler la mise en route.
-      </p>
+      </p>`
+          : `<p style="font-size:15px; line-height:1.6; margin:0 0 16px;">
+        Nous revenons vers vous pour préparer vos supports et caler la mise en route.
+      </p>`
+      }
       <p style="font-size:12px; color:#666; line-height:1.6; margin:0;">
         Empreinte SHA-256 du contrat : <span style="font-family:monospace;">${empreinteLisible(s.pdf_sha256)}</span>
       </p>
