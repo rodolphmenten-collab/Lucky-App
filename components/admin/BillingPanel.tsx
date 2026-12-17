@@ -49,6 +49,7 @@ export function BillingPanel({
   soireeAmountCents,
   soireeOfferte,
   soireeRemisePct,
+  soireeArchivee,
 }: {
   venueId: string;
   currentPlan: string;
@@ -66,6 +67,8 @@ export function BillingPanel({
   soireeOfferte?: boolean;
   /** Remise déjà enregistrée pour la soirée, en pourcentage. */
   soireeRemisePct?: number | null;
+  /** La soirée appartient au passé : la fiche vise désormais un abonnement. */
+  soireeArchivee?: boolean;
 }) {
   const [plan, setPlan] = useState(currentPlan);
   const [remiseSoiree, setRemiseSoiree] = useState<number>(soireeRemisePct ?? 0);
@@ -123,10 +126,16 @@ export function BillingPanel({
   // lieu qui vient de payer affichait « Résilié », dernier état connu d'un
   // abonnement qui n'a plus rien à dire sur lui. Enfin, une soirée convenue
   // comme offerte mais pas encore honorée n'attend aucun paiement.
+  // Une soirée honorée reste à l'écran tant qu'elle est la dernière chose
+  // arrivée au lieu. Dès que la fiche vise un abonnement, elle appartient au
+  // passé : elle descend en note de bas de bloc, et l'état affiché redevient
+  // celui de l'abonnement en cours. Sinon le bandeau « Soirée offerte » tient
+  // la vedette pour un événement d'il y a deux semaines, et masque ce qui se
+  // joue maintenant.
   const abonne = status === 'active' || status === 'trialing';
-  const payee = !abonne && Boolean(soireePaidAt);
+  const payee = !abonne && !soireeArchivee && Boolean(soireePaidAt);
   const offerte = payee && (soireeAmountCents ?? 0) === 0;
-  const offerteAVenir = !abonne && !payee && Boolean(soireeOfferte);
+  const offerteAVenir = !abonne && !payee && !soireeArchivee && Boolean(soireeOfferte);
 
   const statusTone = payee
     ? 'text-emerald-400'
@@ -183,6 +192,12 @@ export function BillingPanel({
         )}
         {checkoutSentAt && !trialEndsAt && (
           <p>Dernier lien généré le {new Date(checkoutSentAt).toLocaleDateString('fr-FR')}</p>
+        )}
+        {soireeArchivee && soireePaidAt && (
+          <p>
+            Soirée {(soireeAmountCents ?? 0) === 0 ? 'offerte' : 'payée'} le{' '}
+            {new Date(soireePaidAt).toLocaleDateString('fr-FR')} — archivée.
+          </p>
         )}
         {!contactEmail && <p className="text-red-400">Aucun email de contact — l’envoi est impossible.</p>}
       </div>
