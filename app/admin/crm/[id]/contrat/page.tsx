@@ -134,10 +134,16 @@ export default async function ContratPage({ params }: { params: { id: string } }
                     libelle="Montant mensuel HT après remise"
                     valeur={`${k.engagement.mensuelApresRemise} / mois`}
                   />
-                  <Ligne libelle="Début de la période d’essai" valeur={k.dates.debutEssai} />
+                  {!k.sansEssai && (
+                    <Ligne libelle="Début de la période d’essai" valeur={k.dates.debutEssai} />
+                  )}
                   <Ligne
                     libelle="Premier prélèvement"
-                    valeur={`${k.dates.premierPrelevement} (30 jours après le début de l’essai)`}
+                    valeur={
+                      k.sansEssai
+                        ? `${k.dates.premierPrelevement} (à la signature)`
+                        : `${k.dates.premierPrelevement} (30 jours après le début de l’essai)`
+                    }
                   />
                   <Ligne libelle="Contact opérationnel du Lieu" valeur={k.lieu.contactOperationnel} />
                 </>
@@ -170,16 +176,25 @@ export default async function ContratPage({ params }: { params: { id: string } }
                 <span className="font-medium">lucky-app.io/legal/etablissements</span>, et les accepter
                 sans réserve.
               </p>
-              <p className="mt-4">
-                Les trente premiers jours ne sont pas facturés. Cette gratuité est consentie en
-                contrepartie de l&rsquo;engagement de {k.engagement.label} souscrit ci-dessus : elle ne
-                constitue pas une période d&rsquo;essai libre et n&rsquo;ouvre pas de droit de
-                rétractation. Le Service est pleinement actif pendant cette période et le premier
-                prélèvement intervient à son issue.
-              </p>
+              {k.sansEssai ? (
+                <p className="mt-4">
+                  L&rsquo;abonnement prend effet à la signature et la première mensualité est due au
+                  même moment. Le Lieu ayant déjà bénéficié d&rsquo;une soirée Lucky offerte, aucune
+                  période d&rsquo;essai supplémentaire n&rsquo;est consentie.
+                </p>
+              ) : (
+                <p className="mt-4">
+                  Les trente premiers jours ne sont pas facturés. Cette gratuité est consentie en
+                  contrepartie de l&rsquo;engagement de {k.engagement.label} souscrit ci-dessus : elle ne
+                  constitue pas une période d&rsquo;essai libre et n&rsquo;ouvre pas de droit de
+                  rétractation. Le Service est pleinement actif pendant cette période et le premier
+                  prélèvement intervient à son issue.
+                </p>
+              )}
               <p className="mt-4">
                 Le contrat ne peut être résilié avant le terme de l&rsquo;engagement. En cas de rupture
-                par le Lieu avant ce terme, y compris pendant les trente premiers jours, les mensualités
+                par le Lieu avant ce terme
+                {k.sansEssai ? '' : ', y compris pendant les trente premiers jours'}, les mensualités
                 restant à courir deviennent exigibles, déduction faite des sommes déjà réglées. Cette
                 clause ne joue pas si la rupture est imputable à Lucky, ni en cas de cessation
                 d&rsquo;activité justifiée du Lieu.
