@@ -109,11 +109,33 @@ export async function POST(request: Request) {
     );
   }
 
+  // Un contrat signé plus tôt porte sur l'offre d'hier — une soirée, une
+  // autre formule. Envoyer le suivant le remplace : la pastille verte de la
+  // fiche doit repartir, sinon elle annonce « signé » pour un document que
+  // personne n'a encore vu. L'ancien n'est pas perdu pour autant, son PDF
+  // signé reste listé dans le suivi, et le journal garde la trace du
+  // remplacement avec sa date.
+  const signatureRemplacee = c.contract_signed_at as string | null;
+  if (signatureRemplacee) {
+    await service.from('crm_notes').insert({
+      crm_venue_id: id,
+      author_email: user.email,
+      kind: 'contrat',
+      body:
+        `Contrat signé le ${new Date(signatureRemplacee).toLocaleDateString('fr-FR')} archivé : ` +
+        `un nouveau contrat est parti à ${email} pour signature. Le PDF signé reste disponible ` +
+        `dans la liste des contrats de la fiche.`,
+    });
+  }
+
   const { error: erreurDate } = await service
     .from('crm_venues')
-    .update({ contract_sent_at: new Date().toISOString() })
+    .update({
+      contract_sent_at: new Date().toISOString(),
+      ...(signatureRemplacee ? { contract_signed_at: null } : {}),
+    })
     .eq('id', id);
   if (erreurDate) console.error('[contrat/envoyer] contract_sent_at', erreurDate);
 
-  return NextResponse.json({ ok: true, email, lien });
+  return NextResponse.json({ ok: true, email, lien, signatureRemplacee });
 }
