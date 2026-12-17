@@ -9,6 +9,7 @@ import {
   prestaCommPriceId,
   prestaCommProductId,
   commCentsAfterDiscount,
+  formatCentsExclTax,
   PRESTA_COMM,
   TRIAL_DAYS,
   DEFAULT_COMMITMENT,
@@ -177,25 +178,28 @@ export async function createVenueCheckoutSession(
 
   if (prestaComm) {
     if (remiseComm > 0) {
-      // Remise : un prix construit a la volee sur le produit de la presta.
-      // Passer par un coupon raboterait aussi la mensualite, puisqu'en mode
-      // abonnement le coupon s'applique a toute la session.
-      const produitComm = prestaCommProductId();
-      if (!produitComm) {
-        return {
-          error:
-            'STRIPE_PRODUCT_COMM manquante : sans l’identifiant du produit, une presta remisée ne peut pas être facturée sous son vrai libellé.',
-        };
-      }
+      // Remise : une ligne construite a la volee, dont la description porte le
+      // calcul en toutes lettres. Le lieu voit le prix plein, la remise et le
+      // net sur la page de paiement — sinon il lit 416,50 EUR sans savoir d'ou
+      // ca sort, et c'est la premiere question qu'il pose.
+      //
+      // Pas de coupon : en mode abonnement un coupon s'applique a toute la
+      // session, donc il raboterait aussi la mensualite.
+      const net = commCentsAfterDiscount(remiseComm);
       params.line_items = [
         ...(params.line_items ?? []),
         {
           quantity: 1,
           price_data: {
             currency: 'eur',
-            product: produitComm,
-            unit_amount: commCentsAfterDiscount(remiseComm),
+            unit_amount: net,
             tax_behavior: 'exclusive',
+            product_data: {
+              name: PRESTA_COMM.label,
+              description:
+                `${formatCentsExclTax(PRESTA_COMM.centsExclTax)} HT − remise commerciale de ` +
+                `${remiseComm} % = ${formatCentsExclTax(net)} HT · payé une seule fois`,
+            },
           },
         },
       ];
@@ -246,7 +250,22 @@ export async function createVenueCheckoutSession(
     ? await couponSoiree(stripe, remiseSoireePct)
     : couponIdForCommitment(commitmentMonths);
   if (couponId) {
-    params.discounts = [{ coupon: couponId }];
+    if (soiree) {
+      params.discounts = [{ coupon: couponId }];
+    } else {
+      // Porte par l'abonnement, et non par la session. Au niveau de la session,
+      // Stripe applique la remise a toute la premiere facture : la remise
+      // d'engagement rabotait donc aussi la presta communication, qui a sa
+      // propre remise. Un lieu a 6 mois voyait son pack passer de 490 a 441
+      // sans l'avoir negocie, et le contrat disait autre chose.
+      //
+      // `discounts` sur subscription_data existe dans l'API mais pas encore
+      // dans les types de ce SDK : d'ou le cast, volontaire et localise.
+      params.subscription_data = {
+        ...(params.subscription_data ?? {}),
+        discounts: [{ coupon: couponId }],
+      } as Stripe.Checkout.SessionCreateParams.SubscriptionData;
+    }
   }
 
   // tax_id_collection exige que Stripe puisse completer le client existant, et
