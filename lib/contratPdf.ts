@@ -182,8 +182,15 @@ export async function construireContratPdf(
         ['Montant mensuel HT après remise', `${k.engagement.mensuelApresRemise} / mois`],
         [`TVA (${k.engagement.tauxTva} %)`, `${k.engagement.mensuelTva} / mois`],
         ['Montant mensuel TTC prélevé', `${k.engagement.mensuelTtc} / mois`],
-        ["Début de la période d'essai", k.dates.debutEssai],
-        ['Premier prélèvement', `${k.dates.premierPrelevement} (30 jours après)`],
+        ...(k.sansEssai
+          ? ([['Premier prélèvement', `${k.dates.premierPrelevement} (à la signature)`]] as [
+              string,
+              string,
+            ][])
+          : ([
+              ["Début de la période d'essai", k.dates.debutEssai],
+              ['Premier prélèvement', `${k.dates.premierPrelevement} (30 jours après)`],
+            ] as [string, string][])),
         ['Contact opérationnel du Lieu', k.lieu.contactOperationnel],
       ];
 
@@ -239,15 +246,20 @@ export async function construireContratPdf(
     // l'engagement, pas un essai libre : le dire ici, en toutes lettres, est
     // ce qui évite qu'un lieu enchaîne les soirées offertes puis s'en aille.
     ecrire(
-      `Les trente premiers jours ne sont pas facturés. Cette gratuité est consentie en contrepartie ` +
-      `de l'engagement de ${k.engagement.label} souscrit ci-dessus : elle ne constitue pas une ` +
-      `période d'essai libre et n'ouvre pas de droit de rétractation. Le Service est pleinement actif ` +
-      `pendant cette période et le premier prélèvement intervient à son issue.`
+      k.sansEssai
+        ? `L'abonnement prend effet à la signature et la première mensualité est due au même ` +
+          `moment. Le Lieu ayant déjà bénéficié d'une soirée Lucky offerte, aucune période ` +
+          `d'essai supplémentaire n'est consentie.`
+        : `Les trente premiers jours ne sont pas facturés. Cette gratuité est consentie en contrepartie ` +
+          `de l'engagement de ${k.engagement.label} souscrit ci-dessus : elle ne constitue pas une ` +
+          `période d'essai libre et n'ouvre pas de droit de rétractation. Le Service est pleinement actif ` +
+          `pendant cette période et le premier prélèvement intervient à son issue.`
     );
     espace(10);
     ecrire(
       "Le contrat ne peut être résilié avant le terme de l'engagement. En cas de rupture par le Lieu " +
-      "avant ce terme, y compris pendant les trente premiers jours, les mensualités restant à courir " +
+      (k.sansEssai ? 'avant ce terme, ' : 'avant ce terme, y compris pendant les trente premiers jours, ') +
+      "les mensualités restant à courir " +
       "deviennent exigibles, déduction faite des sommes déjà réglées. Cette clause ne joue pas si la " +
       "rupture est imputable à Lucky, ni en cas de cessation d'activité justifiée du Lieu."
     );

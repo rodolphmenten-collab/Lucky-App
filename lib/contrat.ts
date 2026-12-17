@@ -123,6 +123,8 @@ export interface Contrat {
     mensuelTtc: string;
   };
   supports: { installes: number | null; inclus: number; personnalises: boolean; supplement: number | null };
+  /** Vrai quand l'abonnement démarre à la signature, sans les trente jours. */
+  sansEssai: boolean;
   dates: { debutEssai: string; premierPrelevement: string; fait: string };
   manquants: string[];
 }
@@ -195,8 +197,21 @@ export function preparerContrat(c: any, debutEssai = new Date()): Contrat {
 
   if (c.supports_count == null) manquants.push('le nombre de supports');
 
+  // Un lieu qui a deja eu sa soiree offerte a deja essaye Lucky gratuitement.
+  // Lui accorder en plus trente jours d'abonnement gratuits, c'est faire deux
+  // cadeaux pour un, et repousser d'un mois la premiere recette sur un lieu
+  // deja convaincu. L'abonnement demarre donc a la signature. Un prospect qui
+  // arrive a froid, lui, garde ses trente jours : c'est son seul moyen de voir
+  // le produit tourner chez lui avant de payer.
+  const soireeDejaTenue = Boolean(
+    c.soiree_offerte &&
+      c.soiree_date &&
+      new Date(`${c.soiree_date}T23:59:59`).getTime() <= debutEssai.getTime()
+  );
+  const sansEssai = !soiree && soireeDejaTenue;
+
   const prelevement = new Date(debutEssai);
-  prelevement.setDate(prelevement.getDate() + 30);
+  if (!sansEssai) prelevement.setDate(prelevement.getDate() + 30);
 
   const contact = [c.contact_name, c.contact_role, c.contact_phone, c.contact_email]
     .filter(Boolean)
@@ -225,6 +240,7 @@ export function preparerContrat(c: any, debutEssai = new Date()): Contrat {
       mensuelHT: formatCentsExclTax(plan.monthlyCentsExclTax),
     },
     estSoiree: soiree,
+    sansEssai,
     soiree: {
       date: dateSoiree,
       montantHT: formatCentsExclTax(montantSoiree),

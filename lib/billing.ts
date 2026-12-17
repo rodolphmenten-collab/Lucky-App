@@ -18,6 +18,8 @@ export interface VenueBillingRow {
   contact_email: string | null;
   contact_name: string | null;
   stripe_customer_id: string | null;
+  /** Soirée offerte déjà honorée : le lieu a déjà essayé Lucky gratuitement. */
+  soiree_paid_at?: string | null;
 }
 
 /**
@@ -161,8 +163,15 @@ export async function createVenueCheckoutSession(
     // La carte est enregistrée à la signature ; le premier prélèvement a lieu
     // à la fin de l'essai.
     params.payment_method_collection = 'always';
+
+    // Un lieu qui a deja eu sa soiree offerte a deja essaye Lucky gratuitement :
+    // il paie des la signature. Cette regle doit rester identique a celle de
+    // `preparerContrat`, sinon le contrat annonce une date de prelevement que
+    // Stripe ne respecte pas, et le lieu le decouvre sur sa facture.
+    const essai = venue.soiree_paid_at ? 0 : TRIAL_DAYS;
+
     params.subscription_data = {
-      trial_period_days: TRIAL_DAYS,
+      ...(essai > 0 ? { trial_period_days: essai } : {}),
       metadata: { venue_id: venue.id, plan, commitment_months: String(commitmentMonths) },
     };
   }
