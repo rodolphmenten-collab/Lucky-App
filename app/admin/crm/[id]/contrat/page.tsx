@@ -134,6 +134,14 @@ export default async function ContratPage({ params }: { params: { id: string } }
                     libelle="Montant mensuel HT après remise"
                     valeur={`${k.engagement.mensuelApresRemise} / mois`}
                   />
+                  {k.prestaComm && (
+                    <>
+                      <Ligne
+                        libelle="Prestation complémentaire"
+                        valeur={`${k.prestaComm.label} — ${k.prestaComm.montantHT} HT, facturée une fois`}
+                      />
+                    </>
+                  )}
                   {!k.sansEssai && (
                     <Ligne libelle="Début de la période d’essai" valeur={k.dates.debutEssai} />
                   )}
@@ -190,6 +198,26 @@ export default async function ContratPage({ params }: { params: { id: string } }
                   rétractation. Le Service est pleinement actif pendant cette période et le premier
                   prélèvement intervient à son issue.
                 </p>
+              )}
+              {k.prestaComm && (
+                <>
+                  <p className="mt-4">
+                    Le Lieu retient en outre la prestation «&nbsp;{k.prestaComm.label}&nbsp;», facturée{' '}
+                    {k.prestaComm.montantHT} HT ({k.prestaComm.ttc} TTC) en une seule fois, avec la
+                    première mensualité. Elle comprend :
+                  </p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5">
+                    {k.prestaComm.livrables.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-2">
+                    La date de la soirée couverte est convenue entre les parties. Le Lieu fournit les
+                    accès à ses comptes ou publie lui-même les contenus livrés. La prestation est
+                    indépendante de l&rsquo;abonnement : elle ne se renouvelle pas et sa facturation ne
+                    se répète pas.
+                  </p>
+                </>
               )}
               <p className="mt-4">
                 Le contrat ne peut être résilié avant le terme de l&rsquo;engagement. En cas de rupture
