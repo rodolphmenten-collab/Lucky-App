@@ -708,6 +708,7 @@ export default async function CrmVenuePage({
                    abonnement : c'est la que le lieu change de nature. */
                 soireeArchivee={soireeArchivee}
                 prestaComm={Boolean(c.presta_comm)}
+                prestaCommRemise={Number(c.presta_comm_remise_pct ?? 0)}
               />
             </div>
             )}
@@ -716,6 +717,7 @@ export default async function CrmVenuePage({
               <CommPanel
                 crmId={c.id}
                 actif={Boolean(c.presta_comm)}
+                remise={Number(c.presta_comm_remise_pct ?? 0)}
                 eligible={soireeArchivee}
                 raisonInéligible={
                   c.expected_plan
