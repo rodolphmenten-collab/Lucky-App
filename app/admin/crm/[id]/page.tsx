@@ -20,6 +20,7 @@ import { MenuEditor } from '@/app/dashboard/carte/MenuEditor';
 import { VENUE_TYPES } from '@/lib/venues';
 import { FicheTabs, ongletDepuisUrl } from '@/components/admin/FicheTabs';
 import { BoutonEnvoiContrat } from '@/components/admin/BoutonEnvoiContrat';
+import { CommPanel } from '@/components/admin/CommPanel';
 import { CoverPhotoPanel } from '@/components/admin/CoverPhotoPanel';
 import { ShopView } from '@/app/dashboard/shop/ShopView';
 import { getVenueOrders, getAttributionStats, getTodayOrders } from '@/lib/attribution';
@@ -514,7 +515,7 @@ export default async function CrmVenuePage({
         {/* Onglets qui dependent d'un etablissement cree. Sans lui, on ne cache
             pas l'onglet : on explique ce qui manque et on donne le geste
             suivant, plutot que de laisser l'utilisateur chercher. */}
-        {!venue && ['carte', 'abonnement', 'position', 'qr', 'performance'].includes(onglet) && (
+        {!venue && ['carte', 'abonnement', 'communication', 'position', 'qr', 'performance'].includes(onglet) && (
           <div className="mt-6 rounded-2xl border hairline p-8 text-center">
             <p className="font-display text-xl italic text-bone">
               Pas encore d&rsquo;établissement
@@ -522,6 +523,7 @@ export default async function CrmVenuePage({
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-bone-dim">
               {onglet === 'carte' && 'La carte et la remise se renseignent une fois le lieu créé dans Lucky.'}
               {onglet === 'abonnement' && 'L’abonnement et le lien de paiement s’activent une fois le lieu créé dans Lucky.'}
+              {onglet === 'communication' && 'La presta communication se vend avec un abonnement : il faut d’abord créer le lieu dans Lucky.'}
               {onglet === 'position' && 'Les coordonnées GPS et le rayon de présence se règlent une fois le lieu créé dans Lucky.'}
               {onglet === 'qr' && 'Le QR code est généré à la création du lieu dans Lucky.'}
               {onglet === 'performance' &&
@@ -705,8 +707,22 @@ export default async function CrmVenuePage({
                 /* La soiree bascule au passe des que la fiche vise un
                    abonnement : c'est la que le lieu change de nature. */
                 soireeArchivee={soireeArchivee}
+                prestaComm={Boolean(c.presta_comm)}
               />
             </div>
+            )}
+
+            {onglet === 'communication' && (
+              <CommPanel
+                crmId={c.id}
+                actif={Boolean(c.presta_comm)}
+                eligible={soireeArchivee}
+                raisonInéligible={
+                  c.expected_plan
+                    ? 'La presta accompagne un abonnement. Ce lieu est sur la formule Soirée : passez-le sur une formule mensuelle dans Informations & contacts pour pouvoir la lui vendre.'
+                    : 'Aucune formule choisie sur la fiche. Renseignez-la dans Informations & contacts : la presta se facture avec la première mensualité, il faut donc savoir laquelle.'
+                }
+              />
             )}
 
             {onglet === 'carte' && (
