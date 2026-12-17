@@ -3,6 +3,7 @@ import {
   COMMITMENTS,
   PLANS,
   TRIAL_DAYS,
+  PRESTA_COMM,
   formatCentsExclTax,
   monthlyCentsAfterDiscount,
   type PlanKey,
@@ -40,7 +41,7 @@ export default function Tarifs() {
       </Link>
       <p className="mt-6 font-mono text-xs uppercase tracking-[0.3em] text-brass">Tarifs</p>
       <h1 className="mt-2 font-display text-3xl italic text-bone">Ce que nous vendons, et à quel prix</h1>
-      <p className="mt-3 text-xs text-bone-faint">Dernière mise à jour : 18/11/2026</p>
+      <p className="mt-3 text-xs text-bone-faint">Dernière mise à jour : 17/12/2026</p>
 
       <div className="prose-legal mt-10 space-y-8 text-sm leading-relaxed text-bone-dim">
         <section className="rounded-xl border border-brass/40 bg-brass/5 p-4">
@@ -149,6 +150,25 @@ export default function Tarifs() {
           <p className="mt-2">
             Une remise commerciale peut être consentie sur cette formule ; elle figure alors en clair sur le
             contrat et sur la facture.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-base font-semibold text-bone">Pack soirée communication — en option</h2>
+          <p className="mt-2">
+            Pour un établissement abonné qui organise une soirée :{' '}
+            <strong className="text-bone">{formatCentsExclTax(PRESTA_COMM.centsExclTax)} HT</strong> (
+            {ttc(PRESTA_COMM.centsExclTax)} TTC), payés une fois. Nous nous occupons de toute la
+            communication autour de la soirée — stories de teasing, couverture du soir, reel de récap
+            et post feed, publiés sur vos comptes.
+          </p>
+          <p className="mt-2">
+            L&rsquo;option se décide au moment du contrat : elle y figure en ligne distincte et se règle
+            avec la première mensualité, sur le même lien de paiement. Elle ne se renouvelle pas.{' '}
+            <Link href="/communication" className="text-brass underline">
+              Le détail de la prestation
+            </Link>
+            .
           </p>
         </section>
 
