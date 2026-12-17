@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const service = createServiceClient();
   const { data: venue } = await service
     .from('venues')
-    .select('id, name, contact_email, contact_name, stripe_customer_id, soiree_paid_at, presta_comm')
+    .select('id, name, contact_email, contact_name, stripe_customer_id, soiree_paid_at, presta_comm, presta_comm_remise_pct')
     .eq('id', venueId)
     .maybeSingle();
 
