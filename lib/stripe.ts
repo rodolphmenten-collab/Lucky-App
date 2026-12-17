@@ -79,6 +79,38 @@ export function isOneShot(plan: string | null | undefined): boolean {
 export const TRIAL_DAYS = 30;
 
 // ---------------------------------------------------------------------------
+// Presta communication
+//
+// Une prestation de service, pas une formule : elle se vend une fois, pour une
+// soiree donnee, et s'ajoute a un abonnement existant. Elle n'entre donc pas
+// dans PLANS, qui decrit ce qu'on vend au mois.
+//
+// Reservee aux lieux abonnes : c'est un accompagnement, pas un produit
+// d'appel. Un lieu qui n'a pas encore Lucky n'a rien a communiquer.
+// ---------------------------------------------------------------------------
+
+export const PRESTA_COMM = {
+  key: 'comm' as const,
+  label: 'Pack soirée — communication',
+  centsExclTax: 49000,
+  priceIdEnv: 'STRIPE_PRICE_COMM',
+  /** Ce que le lieu recoit. Repris tel quel au contrat et sur le site :
+   *  une seule source, pour que la page publique et l'acte signe ne
+   *  puissent pas diverger. */
+  livrables: [
+    'Trois stories de teasing publiées avant la soirée',
+    'La couverture du soir même : photos et stories en direct',
+    'Un reel de récap et un post feed après la soirée',
+    'Publication sur les comptes du lieu',
+    'Tout le contenu produit reste la propriété du lieu',
+  ],
+};
+
+export function prestaCommPriceId(): string | null {
+  return process.env[PRESTA_COMM.priceIdEnv] ?? null;
+}
+
+// ---------------------------------------------------------------------------
 // Durées d'engagement
 //
 // La remise passe par un coupon Stripe appliqué au prix mensuel, pas par un

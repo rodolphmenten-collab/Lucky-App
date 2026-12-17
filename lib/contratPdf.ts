@@ -182,6 +182,14 @@ export async function construireContratPdf(
         ['Montant mensuel HT après remise', `${k.engagement.mensuelApresRemise} / mois`],
         [`TVA (${k.engagement.tauxTva} %)`, `${k.engagement.mensuelTva} / mois`],
         ['Montant mensuel TTC prélevé', `${k.engagement.mensuelTtc} / mois`],
+        ...(k.prestaComm
+          ? ([
+              [
+                'Prestation complémentaire',
+                `${k.prestaComm.label} — ${k.prestaComm.montantHT} HT, facturée une fois`,
+              ],
+            ] as [string, string][])
+          : ([] as [string, string][])),
         ...(k.sansEssai
           ? ([['Premier prélèvement', `${k.dates.premierPrelevement} (à la signature)`]] as [
               string,
@@ -255,6 +263,20 @@ export async function construireContratPdf(
           `période d'essai libre et n'ouvre pas de droit de rétractation. Le Service est pleinement actif ` +
           `pendant cette période et le premier prélèvement intervient à son issue.`
     );
+    if (k.prestaComm) {
+      espace(10);
+      ecrire(
+        `Le Lieu retient en outre la prestation « ${k.prestaComm.label} », facturée ` +
+        `${k.prestaComm.montantHT} HT (${k.prestaComm.ttc} TTC) en une seule fois, avec la première ` +
+        `mensualité. Elle comprend : ${k.prestaComm.livrables.join(' ; ')}.`
+      );
+      espace(10);
+      ecrire(
+        "La date de la soirée couverte est convenue entre les parties. Le Lieu fournit les accès à ses " +
+        "comptes ou publie lui-même les contenus livrés. La prestation est indépendante de l'abonnement : " +
+        "elle ne se renouvelle pas et sa facturation ne se répète pas."
+      );
+    }
     espace(10);
     ecrire(
       "Le contrat ne peut être résilié avant le terme de l'engagement. En cas de rupture par le Lieu " +

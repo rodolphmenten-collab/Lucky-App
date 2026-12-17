@@ -6,6 +6,7 @@ import {
   formatCentsExclTax,
   TAUX_TVA,
   centsTva,
+  PRESTA_COMM,
   type PlanKey,
   type CommitmentMonths,
 } from '@/lib/stripe';
@@ -125,6 +126,15 @@ export interface Contrat {
   supports: { installes: number | null; inclus: number; personnalises: boolean; supplement: number | null };
   /** Vrai quand l'abonnement démarre à la signature, sans les trente jours. */
   sansEssai: boolean;
+  /** Presta communication retenue : une ligne unique, facturée avec la
+   *  première mensualité. `null` quand le lieu ne l'a pas prise. */
+  prestaComm: {
+    label: string;
+    livrables: string[];
+    montantHT: string;
+    tva: string;
+    ttc: string;
+  } | null;
   dates: { debutEssai: string; premierPrelevement: string; fait: string };
   manquants: string[];
 }
@@ -270,6 +280,16 @@ export function preparerContrat(c: any, debutEssai = new Date()): Contrat {
       personnalises: !!c.supports_custom,
       supplement: null,
     },
+    prestaComm:
+      !soiree && c.presta_comm
+        ? {
+            label: PRESTA_COMM.label,
+            livrables: PRESTA_COMM.livrables,
+            montantHT: formatCentsExclTax(PRESTA_COMM.centsExclTax),
+            tva: formatCentsExclTax(centsTva(PRESTA_COMM.centsExclTax)),
+            ttc: formatCentsExclTax(PRESTA_COMM.centsExclTax + centsTva(PRESTA_COMM.centsExclTax)),
+          }
+        : null,
     dates: {
       debutEssai: jour(debutEssai),
       premierPrelevement: jour(prelevement),

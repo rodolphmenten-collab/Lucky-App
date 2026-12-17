@@ -6,6 +6,8 @@ import {
   couponIdForCommitment,
   couponIdForRemiseSoiree,
   automaticTaxEnabled,
+  prestaCommPriceId,
+  PRESTA_COMM,
   TRIAL_DAYS,
   DEFAULT_COMMITMENT,
   type PlanKey,
@@ -20,6 +22,8 @@ export interface VenueBillingRow {
   stripe_customer_id: string | null;
   /** Soirée offerte déjà honorée : le lieu a déjà essayé Lucky gratuitement. */
   soiree_paid_at?: string | null;
+  /** Presta communication retenue : facturée en ligne unique sur la 1re facture. */
+  presta_comm?: boolean | null;
 }
 
 /**
@@ -154,6 +158,25 @@ export async function createVenueCheckoutSession(
     cancel_url: `${siteUrl}/abonnement?annule=1`,
   };
 
+  // La presta communication s'ajoute en ligne unique au meme paiement : un
+  // seul lien, un seul geste, une seule facture. Deux liens separes, c'est
+  // deux mails et deux occasions d'en oublier un.
+  //
+  // Elle n'existe qu'avec un abonnement — un lieu qui n'a pas encore Lucky
+  // n'a rien a faire communiquer — et un prix manquant ne doit pas vendre la
+  // presta en silence : on refuse plutot que d'encaisser l'abonnement seul en
+  // laissant croire que la presta est payee.
+  const prestaComm = !soiree && Boolean(venue.presta_comm);
+  if (prestaComm) {
+    const prixComm = prestaCommPriceId();
+    if (!prixComm) {
+      return {
+        error: `Price Stripe manquant pour la presta communication (${PRESTA_COMM.priceIdEnv}) — voir scripts/stripe-setup.mjs.`,
+      };
+    }
+    params.line_items = [...(params.line_items ?? []), { price: prixComm, quantity: 1 }];
+  }
+
   if (soiree) {
     params.invoice_creation = { enabled: true };
     params.payment_intent_data = {
@@ -172,7 +195,12 @@ export async function createVenueCheckoutSession(
 
     params.subscription_data = {
       ...(essai > 0 ? { trial_period_days: essai } : {}),
-      metadata: { venue_id: venue.id, plan, commitment_months: String(commitmentMonths) },
+      metadata: {
+        venue_id: venue.id,
+        plan,
+        commitment_months: String(commitmentMonths),
+        presta_comm: prestaComm ? 'oui' : 'non',
+      },
     };
   }
 
