@@ -208,7 +208,7 @@ export default async function Resultats() {
       <div className="mt-10 rounded-2xl border border-brass/30 bg-brass/5 p-6">
         <p className="text-sm leading-relaxed text-bone-dim">
           Vous tenez un bar, un restaurant ou un hôtel et vous voulez voir ce que ça donne chez
-          vous ? La première soirée est offerte.
+          vous ? Les trente premiers jours sont offerts.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
